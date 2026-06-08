@@ -30,6 +30,15 @@ export class MenuService {
                 items: [
                     { label: 'Políticas', icon: 'pi pi-fw pi-sitemap', routerLink: ['/admin/politicas'] },
                     { label: 'Monitoreo', icon: 'pi pi-fw pi-chart-bar', routerLink: ['/admin/monitoreo'] },
+                    { label: 'Solicitudes IA', icon: 'pi pi-fw pi-lightbulb', routerLink: ['/admin/policy-requests'] },
+                ]
+            },
+            { separator: true },
+            {
+                label: 'Inteligencia Artificial',
+                items: [
+                    { label: 'Reportes IA', icon: 'pi pi-fw pi-chart-line', routerLink: ['/admin/reports'] },
+                    { label: 'Enrutamiento Inteligente', icon: 'pi pi-fw pi-directions', routerLink: ['/admin/intelligent-routing'] },
                 ]
             },
             { separator: true },

@@ -21,6 +21,14 @@ export const appRoutes: Routes = [
             { path: '', loadChildren: () => import('./app/features/officer/officer.routes') },
         ]
     },
+    {
+        path: 'documentos',
+        component: AppLayout,
+        canActivate: [authGuard],
+        children: [
+            { path: '', loadChildren: () => import('./app/features/documents/documents.routes') },
+        ]
+    },
     { path: 'auth', loadChildren: () => import('./app/pages/auth/auth.routes') },
     { path: 'notfound', component: Notfound },
     { path: '', redirectTo: '/auth/login', pathMatch: 'full' },

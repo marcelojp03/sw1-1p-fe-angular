@@ -11,6 +11,9 @@ import {
     AnalyzeBottlenecksResponse,
     GenerateDiagramRequest,
     GenerateDiagramResponse,
+    NlReportRequest,
+    NlReportResponse,
+    RoutingPredictionsPage,
 } from './ai-politica.model';
 
 @Injectable({ providedIn: 'root' })
@@ -40,5 +43,17 @@ export class AiPoliticaService {
         let params = new HttpParams().set('organizationId', organizationId);
         if (policyId) params = params.set('policyId', policyId);
         return this.http.post<GenerateDiagramResponse>(`${this.base}/generate-diagram`, req, { params });
+    }
+
+    nlReport(req: NlReportRequest): Observable<NlReportResponse> {
+        return this.http.post<NlReportResponse>(`${this.base}/nl-report`, req);
+    }
+
+    getRoutingLogs(organizationId: string, page = 0, size = 20): Observable<RoutingPredictionsPage> {
+        const params = new HttpParams()
+            .set('organizationId', organizationId)
+            .set('page', page)
+            .set('size', size);
+        return this.http.get<RoutingPredictionsPage>(`${this.base}/routing-logs`, { params });
     }
 }

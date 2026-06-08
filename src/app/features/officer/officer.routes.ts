@@ -7,4 +7,5 @@ export default [
     { path: 'tramites/:id', loadComponent: () => import('./tramites/officer-tramite-detalle.component').then(m => m.OfficerTramiteDetalleComponent) },
     { path: 'tareas', loadComponent: () => import('./tareas/officer-tareas.component').then(m => m.OfficerTareasComponent) },
     { path: 'tareas/:id/completar', loadComponent: () => import('./tareas/officer-completar-tarea.component').then(m => m.OfficerCompletarTareaComponent) },
+    { path: 'documentos', loadComponent: () => import('../documents/documents-page.component').then(m => m.DocumentsPageComponent) },
 ] as Routes;

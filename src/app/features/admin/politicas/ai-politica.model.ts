@@ -88,3 +88,39 @@ export interface GenerateDiagramRequest {
 export interface GenerateDiagramResponse {
     diagram: Record<string, unknown>;  // graph.fromJSON()-compatible: { cells: [...] }
 }
+
+// NL Report
+export interface NlReportRequest {
+    query: string;
+    organizationId: string;
+}
+
+export interface NlReportResponse {
+    results: Record<string, unknown>[];
+    queryUsed: string;
+}
+
+// Routing Predictions (histórico)
+export interface RoutingPrediction {
+    id: string;
+    organizationId: string;
+    userId: string;
+    policyId: string;  // contiene el procedureId cuando context=ROUTING_PREDICT
+    output: {
+        transitionId: string;
+        confidence: number;
+        riskScore: number;
+        features: Record<string, unknown>;
+    };
+    success: boolean;
+    durationMs: number;
+    createdAt: string;
+}
+
+export interface RoutingPredictionsPage {
+    content: RoutingPrediction[];
+    totalElements: number;
+    totalPages: number;
+    number: number;
+    size: number;
+}
