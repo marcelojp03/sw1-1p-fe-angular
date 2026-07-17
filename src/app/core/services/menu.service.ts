@@ -35,6 +35,13 @@ export class MenuService {
             },
             { separator: true },
             {
+                label: 'Documental',
+                items: [
+                    { label: 'Documentos', icon: 'pi pi-fw pi-file-pdf', routerLink: ['/admin/documentos'] },
+                ]
+            },
+            { separator: true },
+            {
                 label: 'Inteligencia Artificial',
                 items: [
                     { label: 'Reportes IA', icon: 'pi pi-fw pi-chart-line', routerLink: ['/admin/reports'] },
@@ -61,6 +68,7 @@ export class MenuService {
                     { label: 'Clientes', icon: 'pi pi-fw pi-user', routerLink: ['/officer/clientes'] },
                     { label: 'Trámites', icon: 'pi pi-fw pi-file', routerLink: ['/officer/tramites'] },
                     { label: 'Bandeja de Tareas', icon: 'pi pi-fw pi-inbox', routerLink: ['/officer/tareas'] },
+                    { label: 'Documentos', icon: 'pi pi-fw pi-file-pdf', routerLink: ['/officer/documentos'] },
                 ]
             },
         ];

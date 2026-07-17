@@ -36,32 +36,30 @@
             <tr>
                 <td><code>{{ p.policyKey }}</code></td>
                 <td>{{ p.name }}</td>
-                <td>v{{ p.version }}</td>
-                <td><p-tag [value]="p.status" [severity]="statusSeverity(p.status)" /></td>
+                <td>v{{ p.latestVersionNumber ?? '-' }}</td>
+                <td><p-tag [value]="p.latestVersionStatus ?? 'N/A'" [severity]="statusSeverity(p.latestVersionStatus)" /></td>
                 <td>{{ p.updatedAt | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td>
                     <div class="flex gap-1">
-                        @if (p.status === 'DRAFT') {
-                            <p-button icon="pi pi-pencil" severity="info" [text]="true" size="small"
-                                pTooltip="Diseñar" [routerLink]="['/admin/politicas', p.id, 'editar']" />
+                        @if (p.latestVersionStatus === 'DRAFT') {
+                            <p-button icon="pi pi-sitemap" severity="info" [text]="true" size="small"
+                                pTooltip="Abrir BPMN" (onClick)="abrirDraftODisponible(p.id)" />
                             <p-button icon="pi pi-pen-to-square" severity="secondary" [text]="true" size="small"
                                 pTooltip="Renombrar" (onClick)="abrirRenombrar(p)" />
-                            <p-button icon="pi pi-send" severity="success" [text]="true" size="small"
-                                pTooltip="Publicar" (onClick)="confirmarPublicar(p)" />
                             <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small"
                                 pTooltip="Eliminar borrador" (onClick)="confirmarEliminar(p)" />
                         }
-                        @if (p.status === 'PUBLISHED') {
+                        @if (p.latestVersionStatus === 'PUBLISHED') {
                             <p-button icon="pi pi-eye" severity="info" [text]="true" size="small"
-                                pTooltip="Ver diagrama" [routerLink]="['/admin/politicas', p.id, 'editar']" />
+                                pTooltip="Ver BPMN" (onClick)="abrirDraftODisponible(p.id)" />
                             <p-button icon="pi pi-copy" severity="warn" [text]="true" size="small"
                                 pTooltip="Nueva versión (borrador)" (onClick)="confirmarNuevaVersion(p)" />
                             <p-button icon="pi pi-archive" severity="secondary" [text]="true" size="small"
                                 pTooltip="Archivar" (onClick)="confirmarArchivar(p)" />
                         }
-                        @if (p.status === 'ARCHIVED') {
+                        @if (p.latestVersionStatus === 'ARCHIVED') {
                             <p-button icon="pi pi-eye" severity="secondary" [text]="true" size="small"
-                                pTooltip="Ver diagrama" [routerLink]="['/admin/politicas', p.id, 'editar']" />
+                                pTooltip="Ver BPMN" (onClick)="abrirDraftODisponible(p.id)" />
                             <p-button icon="pi pi-copy" severity="warn" [text]="true" size="small"
                                 pTooltip="Nueva versión (borrador)" (onClick)="confirmarNuevaVersion(p)" />
                         }

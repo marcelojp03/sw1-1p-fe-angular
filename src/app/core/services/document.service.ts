@@ -27,6 +27,12 @@ export class DocumentService {
         return this.http.get<DocumentModel[]>(`${this.baseUrl}/scope/${scopeReferenceId}`);
     }
 
+    listByOrganization(organizationId: string): Observable<DocumentModel[]> {
+        return this.http.get<DocumentModel[]>(this.baseUrl, {
+            params: new HttpParams().set('organizationId', organizationId)
+        });
+    }
+
     updateStatus(id: string, status: DocumentStatus): Observable<DocumentModel> {
         return this.http.patch<DocumentModel>(`${this.baseUrl}/${id}/status`, null, {
             params: new HttpParams().set('status', status)
@@ -64,4 +70,18 @@ export class DocumentService {
             `${this.baseUrl}/${id}/versions/${versionId}/sign`, {}
         );
     }
+
+    getAuditLogs(id: string): Observable<AuditLogEntry[]> {
+        return this.http.get<AuditLogEntry[]>(`${this.baseUrl}/${id}/audit-logs`);
+    }
+}
+
+export interface AuditLogEntry {
+    documentId: string;
+    timestamp: string;
+    auditId: string;
+    action: string;
+    performedBy: string;
+    versionId?: string;
+    detail?: string;
 }

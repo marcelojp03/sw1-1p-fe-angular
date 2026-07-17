@@ -38,9 +38,19 @@
                         ],
                         "styles": [
                             "node_modules/@joint/plus/joint-plus.css",
+                            "node_modules/bpmn-js/dist/assets/diagram-js.css",
+                            "node_modules/bpmn-js/dist/assets/bpmn-js.css",
+                            "node_modules/bpmn-js/dist/assets/bpmn-font/css/bpmn.css",
                             "src/assets/styles.scss"
                         ],
-                        "scripts": []
+                        "scripts": [],
+                        "allowedCommonJsDependencies": [
+                            "@joint/core",
+                            "@stomp/stompjs",
+                            "lodash",
+                            "sockjs-client",
+                            "bpmn-js"
+                        ]
                     },
                     "configurations": {
                         "production": {
@@ -62,7 +72,16 @@
                                     "replace": "src/environments/environment.ts",
                                     "with": "src/environments/environment.prod.ts"
                                 }
-                            ]
+                            ],
+                            "optimization": {
+                                "scripts": true,
+                                "styles": {
+                                    "minify": true,
+                                    "inlineCritical": false,
+                                    "removeSpecialComments": true
+                                },
+                                "fonts": true
+                            }
                         },
                         "development": {
                             "optimization": false,

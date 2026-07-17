@@ -68,8 +68,7 @@ export class AuthService {
     private _isSessionExpiring = false;
 
     logout(): void {
-        sessionStorage.removeItem(this.TOKEN_KEY);
-        sessionStorage.removeItem(this.USER_KEY);
+        this.removeStoredSession();
         this.currentUserSubject.next(null);
         this._userSignal.set(null);
         this.router.navigate(['/auth/login']);
@@ -78,8 +77,7 @@ export class AuthService {
     clearSession(): boolean {
         if (this._isSessionExpiring) return false;
         this._isSessionExpiring = true;
-        sessionStorage.removeItem(this.TOKEN_KEY);
-        sessionStorage.removeItem(this.USER_KEY);
+        this.removeStoredSession();
         this.currentUserSubject.next(null);
         this._userSignal.set(null);
         return true;
@@ -149,6 +147,15 @@ export class AuthService {
 
     private saveUser(user: CurrentUser): void {
         sessionStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    }
+
+    private removeStoredSession(): void {
+        sessionStorage.removeItem(this.TOKEN_KEY);
+        sessionStorage.removeItem(this.USER_KEY);
+        sessionStorage.removeItem('jwt');
+        localStorage.removeItem(this.TOKEN_KEY);
+        localStorage.removeItem(this.USER_KEY);
+        localStorage.removeItem('jwt');
     }
 
     private getUserFromStorage(): CurrentUser | null {

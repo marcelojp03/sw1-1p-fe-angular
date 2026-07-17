@@ -1,0 +1,117 @@
+<section class="designer">
+  <header class="designer__toolbar">
+    <div class="toolbar__left">
+      <span class="toolbar__status" [class.draft]="versionStatus() === 'DRAFT'"
+        [class.published]="versionStatus() === 'PUBLISHED'">
+        {{ statusLabel() }}
+      </span>
+      <span class="toolbar__name">{{ policyName() }}</span>
+    </div>
+
+    <div class="toolbar__center">
+      <button type="button" class="btn btn-sm" (click)="undo()" title="Deshacer">↩</button>
+      <button type="button" class="btn btn-sm" (click)="redo()" title="Rehacer">↪</button>
+      <button type="button" class="btn btn-sm" (click)="fitViewport()" title="Ajustar vista">⊞</button>
+    </div>
+
+    <div class="toolbar__right">
+      @if (validating()) {
+        <span class="toolbar__info">Validando...</span>
+      }
+      @if (!isReadonly()) {
+        @if (dirty()) {
+          <span class="toolbar__dirty">Cambios pendientes</span>
+        }
+        <button type="button" class="btn btn-sm" (click)="validate()"
+          [disabled]="validating()">
+          Validar
+        </button>
+        <button type="button" class="btn btn-primary btn-sm"
+          [disabled]="!dirty() || saving()"
+          (click)="save()">
+          {{ saving() ? 'Guardando...' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-success btn-sm"
+          [disabled]="dirty() || saving() || !isValidForPublish()"
+          (click)="publish()">
+          Publicar
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="designer__error">
+      ⚠️ {{ errorMessage() }}
+      <button type="button" class="btn btn-sm" (click)="errorMessage.set(null)">✕</button>
+    </div>
+  }
+
+  @if (violations().length > 0) {
+    <div class="designer__violations">
+      @for (v of violations(); track v.code + v.elementId) {
+        <div class="violation" (click)="focusElement(v.elementId)">
+          <span class="violation__code">{{ v.code }}</span>
+          @if (v.elementId) {
+            <span class="violation__element">{{ v.elementId }}</span>
+          }
+          <span class="violation__message">{{ v.message }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="designer__body">
+    <div #bpmnCanvas class="designer__canvas"></div>
+
+    @if (selectedElementId()) {
+      <aside class="designer__properties">
+        <h4>{{ selectedElementType() }}</h4>
+        <p><strong>ID:</strong> {{ selectedElementId() }}</p>
+
+        @if (isConfigurable()) {
+          <hr />
+          <div class="properties__form">
+            <label>Nombre</label>
+            <input type="text" [value]="nodeLabel()" (input)="updateLabel($event)" />
+
+            <label>Tipo de tarea</label>
+            <select [value]="nodeTaskKind()" (change)="updateTaskKind($event)">
+              <option value="">Seleccionar...</option>
+              @for (kind of allowedTaskKinds(); track kind) {
+                <option [value]="kind">{{ kind === 'CLIENT_TASK' ? 'Tarea de Cliente' : kind === 'OFFICER_TASK' ? 'Tarea de Oficial' : kind === 'AUTOMATIC_TASK' ? 'Tarea Automática' : 'Notificación' }}</option>
+              }
+            </select>
+
+            @if (nodeTaskKind() === 'OFFICER_TASK') {
+              <label>Departamento</label>
+              <input type="text" [value]="nodeDepartmentId()" placeholder="ID del departamento"
+                (input)="updateDepartmentId($event)" />
+            }
+
+            <label>SLA (horas)</label>
+            <input type="number" [value]="nodeSlaHours()" (input)="updateSlaHours($event)" />
+
+            <label>Descripción</label>
+            <textarea [value]="nodeDescription()" (input)="updateDescription($event)"></textarea>
+
+            <div class="properties__meta">
+              <p class="properties__meta-title">Configuración técnica</p>
+              <p>Modo: <strong>{{ nodeTaskKind() === 'CLIENT_TASK' ? 'CLIENT' : nodeTaskKind() === 'OFFICER_TASK' ? 'DEPARTMENT_QUEUE' : '—' }}</strong></p>
+              <p>Departamento: <strong>{{ nodeTaskKind() === 'OFFICER_TASK' && nodeDepartmentId() ? nodeDepartmentId() : nodeTaskKind() === 'CLIENT_TASK' ? 'No aplica' : '—' }}</strong></p>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-sm"
+              [disabled]="savingConfig()"
+              (click)="saveNodeConfig()">
+              {{ savingConfig() ? 'Guardando...' : 'Guardar configuración' }}
+            </button>
+            @if (configSaved()) {
+              <span class="properties__saved">✓ Guardado</span>
+            }
+          </div>
+        }
+      </aside>
+    }
+  </div>
+</section>

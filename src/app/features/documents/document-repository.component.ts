@@ -149,7 +149,19 @@ export class DocumentRepositoryComponent implements OnInit {
     ngOnInit(): void {
         if (this.scopeReferenceId) {
             this.loadByScope(this.scopeReferenceId);
+        } else {
+            this.loadAll();
         }
+    }
+
+    loadAll(): void {
+        this.loading.set(true);
+        const orgId = this.authSvc.currentUserSignal()?.organizationId;
+        if (!orgId) { this.loading.set(false); return; }
+        this.svc.listByOrganization(orgId).subscribe({
+            next: docs => { this.documents.set(docs); this.loading.set(false); },
+            error: e => { this.error.set(e.message); this.loading.set(false); }
+        });
     }
 
     loadByScope(id: string): void {

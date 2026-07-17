@@ -27,6 +27,7 @@
     "@stomp/stompjs": "^7.3.0",
     "@tailwindcss/postcss": "^4.1.11",
     "apexcharts": "^5.3.6",
+    "bpmn-js": "18.14.0",
     "chart.js": "4.4.2",
     "jointjs": "^3.7.7",
     "ng-apexcharts": "^2.0.4",

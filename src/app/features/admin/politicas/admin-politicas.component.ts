@@ -17,6 +17,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { PoliticaService } from './politicas.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { PolicyVersionService } from '../../../core/services/policy-version.service';
 import { PolicySummaryResponse, CreatePolicyRequest } from './politica.model';
 @Component({
     selector: 'app-admin-politicas',
@@ -32,6 +33,7 @@ import { PolicySummaryResponse, CreatePolicyRequest } from './politica.model';
 })
 export class AdminPoliticasComponent implements OnInit {
     private politicaService = inject(PoliticaService);
+    private versionService = inject(PolicyVersionService);
     private auth = inject(AuthService);
     private message = inject(MessageService);
     private confirm = inject(ConfirmationService);
@@ -59,8 +61,48 @@ export class AdminPoliticasComponent implements OnInit {
 
     ngOnInit(): void { this.load(); }
 
+    // ── Abrir / Crear versiones ──────────────────────────────────────────
+
+    /** Abre una PolicyVersion existente (no crea nada) */
+    abrirVersion(policyId: string, versionId: string): void {
+        this.router.navigate(['/admin/politicas', policyId, 'versiones', versionId, 'disenador']);
+    }
+
+    /** Crea un nuevo DRAFT y lo abre */
+    crearVersionYAbir(policyId: string): void {
+        this.versionService.createDraft(policyId).subscribe({
+            next: (v) => this.abrirVersion(policyId, v.id),
+            error: (err) => {
+                const msg = err?.error?.detail ?? err?.error?.message ?? 'No se pudo crear la versión BPMN';
+                this.message.add({ severity: 'error', summary: 'Error', detail: msg });
+            },
+        });
+    }
+
+    /** Busca la versión DRAFT de una política y la abre. Si no hay DRAFT, abre la publicada. Solo crea si no hay ninguna. */
+    abrirDraftODisponible(policyId: string): void {
+        this.versionService.listVersions(policyId).subscribe({
+            next: (versions) => {
+                const draft = versions.find(v => v.status === 'DRAFT');
+                if (draft) {
+                    this.abrirVersion(policyId, draft.id);
+                } else {
+                    const published = versions.find(v => v.status === 'PUBLISHED');
+                    if (published) {
+                        this.abrirVersion(policyId, published.id);
+                    } else {
+                        this.crearVersionYAbir(policyId);
+                    }
+                }
+            },
+            error: () => this.crearVersionYAbir(policyId),
+        });
+    }
+
+    // ── CRUD ─────────────────────────────────────────────────────────────
+
     abrirNuevoDialog(): void {
-        this.nuevoForm = { policyKey: '', name: '', description: '', allowedStartChannels: [] };
+        this.nuevoForm = { policyKey: '', name: '', description: '', allowedStartChannels: ['WEB'] };
         this.nuevoDialogVisible = true;
     }
 
@@ -79,7 +121,7 @@ export class AdminPoliticasComponent implements OnInit {
             next: (p) => {
                 this.saving.set(false);
                 this.nuevoDialogVisible = false;
-                this.router.navigate(['/admin/politicas', p.id, 'editar']);
+                this.crearVersionYAbir(p.id);
             },
             error: () => {
                 this.saving.set(false);
@@ -100,7 +142,7 @@ export class AdminPoliticasComponent implements OnInit {
 
     confirmarPublicar(p: PolicySummaryResponse): void {
         this.confirm.confirm({
-            message: `¿Publicar la política "${p.name}" v${p.version}?`,
+            message: `¿Publicar la política "${p.name}"?`,
             header: 'Publicar Política',
             icon: 'pi pi-send',
             accept: () => this.publicar(p.id),
@@ -132,33 +174,18 @@ export class AdminPoliticasComponent implements OnInit {
 
     confirmarNuevaVersion(p: PolicySummaryResponse): void {
         this.confirm.confirm({
-            message: `Se creará la versión ${p.version + 1} de "${p.name}" como borrador. ¿Continuar?`,
+            message: `Se creará una nueva versión DRAFT de "${p.name}". ¿Continuar?`,
             header: 'Nueva Versión',
             icon: 'pi pi-copy',
-            accept: () => this.crearNuevaVersion(p),
+            accept: () => this.crearVersionYAbir(p.id),
         });
     }
 
-    crearNuevaVersion(p: PolicySummaryResponse): void {
-        const orgId = this.auth.currentUserSignal()?.organizationId;
-        if (!orgId) return;
-        this.politicaService.newVersion(orgId, p.policyKey).subscribe({
-            next: (nueva) => {
-                this.message.add({ severity: 'success', summary: 'Nueva versión', detail: `v${nueva.version} creada como borrador` });
-                this.router.navigate(['/admin/politicas', nueva.id, 'editar']);
-            },
-            error: (err) => {
-                const msg = err?.error?.message ?? 'No se pudo crear nueva versión';
-                this.message.add({ severity: 'error', summary: 'Error', detail: msg });
-            },
-        });
-    }
-
-    statusSeverity(status: string): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {
+    statusSeverity(status: string | null): 'success' | 'info' | 'warn' | 'danger' | 'secondary' {
         const map: Record<string, 'success' | 'info' | 'warn' | 'danger' | 'secondary'> = {
             DRAFT: 'warn', PUBLISHED: 'success', ARCHIVED: 'secondary',
         };
-        return map[status] ?? 'info';
+        return map[status ?? ''] ?? 'info';
     }
 
     abrirRenombrar(p: PolicySummaryResponse): void {

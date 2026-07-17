@@ -77,5 +77,9 @@ export interface OnlyOfficeTokenResponse {
     editorConfig: {
         callbackUrl: string;
         user?: { id: string; name: string };
+        customization?: {
+            forcesave?: boolean;
+            autosave?: boolean;
+        };
     };
 }

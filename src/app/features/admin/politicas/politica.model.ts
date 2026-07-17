@@ -8,22 +8,35 @@ export interface CreatePolicyRequest {
 
 export interface PolicySummaryResponse {
     id: string;
-    organizationId: string;
     policyKey: string;
     name: string;
-    version: number;
-    status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
-    createdAt: string;
-    updatedAt: string;
+    latestVersionId: string | null;
+    latestVersionNumber: number | null;
+    latestVersionStatus: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED' | null;
+    publishedAt: string | null;
+    updatedAt: string | null;
+    draftVersionId: string | null;
+    publishedVersionId: string | null;
+    allowedStartChannels: string[];
 }
 
-export interface PolicyResponse extends PolicySummaryResponse {
+export interface PolicyResponse {
+    id: string;
+    policyKey: string;
+    name: string;
     description?: string;
     allowedStartChannels: string[];
     nodes: any[];
     transitions: any[];
     swimlanes: any[];
     diagram: any;
+    latestVersionNumber?: number | null;
+    latestVersionStatus?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED' | null;
+    updatedAt?: string | null;
+    createdAt?: string;
+    organizationId?: string;
+    version?: number;
+    status?: string;
 }
 
 export interface DiagramUpdateRequest {

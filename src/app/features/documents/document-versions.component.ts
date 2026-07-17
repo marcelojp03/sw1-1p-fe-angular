@@ -13,6 +13,7 @@ import { MessageModule } from 'primeng/message';
 
 import { DocumentService } from '../../core/services/document.service';
 import { DocumentModel, DocumentVersionModel, VersionType } from '../../core/models/document.model';
+import { AuditLogEntry } from '../../core/services/document.service';
 import { DocumentOnlyofficeComponent } from './document-onlyoffice.component';
 
 @Component({
@@ -25,13 +26,15 @@ import { DocumentOnlyofficeComponent } from './document-onlyoffice.component';
         DocumentOnlyofficeComponent
     ],
     template: `
-    <p-dialog [header]="'Versiones: ' + (document?.title ?? '')" [(visible)]="visible"
+    <p-dialog [header]="'Versiones: ' + document.title" [(visible)]="visible"
       (visibleChange)="visibleChange.emit($event)" [modal]="true"
-      [style]="{width:'700px'}" [draggable]="false">
+      [style]="{width:'900px'}" [draggable]="false">
 
       <p-message severity="error" [text]="error()" *ngIf="error()" class="mb-3 block" />
 
-      <div class="flex justify-end mb-3">
+      <div class="flex justify-end mb-3 gap-2">
+        <p-button label="Auditoría" icon="pi pi-history" size="small" severity="info"
+          (onClick)="loadAudit()" />
         <p-button label="Subir nueva versión" icon="pi pi-upload" size="small"
           (onClick)="showUploadDialog = true" />
       </div>
@@ -94,6 +97,28 @@ import { DocumentOnlyofficeComponent } from './document-onlyoffice.component';
       <!-- Editor OnlyOffice -->
       <app-document-onlyoffice *ngIf="ooDocId()" [documentId]="ooDocId()!"
         [versionId]="ooVersionId()!" [(visible)]="showOoDialog" />
+
+      <!-- Auditoría -->
+      <p-dialog header="Auditoría del documento" [(visible)]="showAuditDialog"
+        (visibleChange)="showAuditDialog = $event" [modal]="true"
+        [style]="{width:'800px'}" [draggable]="false" appendTo="body">
+        <p-table [value]="auditLogs()" [loading]="auditLoading()" stripedRows>
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Acción</th><th>Usuario</th><th>Versión</th><th>Detalle</th><th>Fecha</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-log>
+            <tr>
+              <td><p-tag [value]="log.action" [severity]="auditSeverity(log.action)" /></td>
+              <td>{{ log.performedBy }}</td>
+              <td>{{ log.versionId ? log.versionId.substring(0,8) + '...' : '-' }}</td>
+              <td>{{ log.detail || '-' }}</td>
+              <td>{{ log.timestamp | date:'dd/MM/yy HH:mm:ss' }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-dialog>
     </p-dialog>
     `
 })
@@ -111,8 +136,11 @@ export class DocumentVersionsComponent implements OnChanges {
 
     showUploadDialog = false;
     showOoDialog = false;
-    selectedFile: File | null = null;
+    showAuditDialog = false;
+    auditLogs = signal<AuditLogEntry[]>([]);
+    auditLoading = signal(false);
     changeReason = '';
+    selectedFile: File | null = null;
     ooDocId = signal<string | null>(null);
     ooVersionId = signal<string | null>(null);
 
@@ -150,10 +178,7 @@ export class DocumentVersionsComponent implements OnChanges {
     }
 
     download(v: DocumentVersionModel): void {
-        this.svc.getDownloadUrl(this.document.id, v.id).subscribe({
-            next: r => window.open(r.url, '_blank'),
-            error: e => this.error.set(e.message)
-        });
+        window.open(`/api/documents/${this.document.id}/versions/${v.id}/download`, '_blank');
     }
 
     openOnlyOffice(v: DocumentVersionModel): void {
@@ -166,6 +191,14 @@ export class DocumentVersionsComponent implements OnChanges {
         this.svc.signVersion(this.document.id, v.id).subscribe({
             next: (signed: DocumentVersionModel) => this.versions.update(vs => [signed, ...vs]),
             error: (e: Error) => this.error.set(e.message)
+        });
+    }
+
+    loadAudit(): void {
+        this.auditLoading.set(true);
+        this.svc.getAuditLogs(this.document.id).subscribe({
+            next: logs => { this.auditLogs.set(logs); this.auditLoading.set(false); this.showAuditDialog = true; },
+            error: e => { this.error.set(e.message); this.auditLoading.set(false); }
         });
     }
 
@@ -187,5 +220,13 @@ export class DocumentVersionsComponent implements OnChanges {
 
     typeSeverity(type: VersionType): 'success' | 'info' | 'warn' {
         return type === 'SIGNED' ? 'success' : type === 'EDITABLE' ? 'warn' : 'info';
+    }
+
+    auditSeverity(action: string): string {
+        if (['UPLOADED', 'SIGNED', 'APPROVED'].includes(action)) return 'success';
+        if (['EDIT_STARTED', 'EDIT_SAVED', 'VIEWED', 'DOWNLOADED'].includes(action)) return 'info';
+        if (['CONVERTED'].includes(action)) return 'warn';
+        if (['DELETED', 'OBSERVED'].includes(action)) return 'danger';
+        return 'info';
     }
 }
