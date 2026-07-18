@@ -52,6 +52,16 @@ describe('FormListComponent', () => {
     expect(el?.nativeElement.textContent).toContain('No hay formularios');
   });
 
+  it('handles loading errors', () => {
+    const msg = fixture.debugElement.injector.get(MessageService);
+    spyOn(msg, 'add');
+    service.listTemplates.and.returnValue(throwError(() => ({ error: { detail: 'Error controlado' } })));
+    component.load();
+    fixture.detectChanges();
+    expect(component.loading).toBeFalse();
+    expect(msg.add).toHaveBeenCalledWith(jasmine.objectContaining({ severity: 'error', detail: 'Error controlado' }));
+  });
+
   it('creates template and reloads', () => {
     service.createTemplate.and.returnValue(of(template('1', 'FORM_X', 'Test')));
     component.newCode = 'FORM_X';

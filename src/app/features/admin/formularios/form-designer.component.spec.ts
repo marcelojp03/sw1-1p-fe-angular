@@ -19,7 +19,7 @@ describe('FormDesignerComponent', () => {
     fields: [], createdBy: 'admin', createdAt: '2026-01-01', updatedAt: '2026-01-01',
   });
 
-  async function setup(versionId = 'v1', formTemplateId = 't1', status = 'DRAFT') {
+  async function configure(versionId = 'v1', formTemplateId = 't1', status = 'DRAFT', autoDetect = true) {
     service = jasmine.createSpyObj<FormAdminService>('FormAdminService', [
       'getTemplate', 'getVersion', 'updateVersion', 'validateVersion', 'publishVersion',
     ]);
@@ -39,31 +39,34 @@ describe('FormDesignerComponent', () => {
     fixture = TestBed.createComponent(FormDesignerComponent);
     component = fixture.componentInstance;
     router = TestBed.inject(Router);
-    fixture.detectChanges();
+    if (autoDetect) fixture.detectChanges();
   }
 
-  async function setupWithSpy(versionId = 'v1', formTemplateId = 't1', status = 'DRAFT') {
-    await setup(versionId, formTemplateId, status);
-    return spyOn(router, 'navigate').and.callThrough();
-  }
+  it('redirects when version belongs to other template', async () => {
+    await configure('v1', 't2', 'DRAFT', false);
+    const spy = spyOn(router, 'navigate').and.resolveTo(true);
+    fixture.detectChanges();
+    expect(component.version()).toBeNull();
+    expect(spy).toHaveBeenCalledWith(['/admin/formularios', 't1']);
+  });
 
   it('DRAFT enables editing', async () => {
-    await setup('v1', 't1', 'DRAFT');
+    await configure();
     expect(component.isDraft).toBeTrue();
   });
 
   it('PUBLISHED is read-only', async () => {
-    await setup('v1', 't1', 'PUBLISHED');
+    await configure('v1', 't1', 'PUBLISHED');
     expect(component.isDraft).toBeFalse();
   });
 
   it('ARCHIVED is read-only', async () => {
-    await setup('v1', 't1', 'ARCHIVED');
+    await configure('v1', 't1', 'ARCHIVED');
     expect(component.isDraft).toBeFalse();
   });
 
   it('validate shows errors', async () => {
-    await setup();
+    await configure();
     service.validateVersion.and.returnValue(of({ valid: false, errors: ['Error A', 'Error B'] }));
     component.validar();
     expect(service.validateVersion).toHaveBeenCalledWith('v1');
@@ -71,7 +74,7 @@ describe('FormDesignerComponent', () => {
   });
 
   it('publish button not rendered', async () => {
-    await setup();
+    await configure();
     const html = fixture.nativeElement.textContent as string;
     expect(html).not.toContain('Publicar');
   });

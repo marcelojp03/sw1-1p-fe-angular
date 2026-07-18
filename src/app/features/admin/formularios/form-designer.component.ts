@@ -38,12 +38,13 @@ export class FormDesignerComponent implements OnInit {
         this.template.set(t);
         this.service.getVersion(versionId!).subscribe({
           next: (v) => {
-            this.version.set(v);
             if (v.formTemplateId !== templateId) {
+              this.loading = false;
               this.message.add({ severity: 'error', summary: 'Versión inválida', detail: 'La versión no pertenece a este formulario' });
               this.router.navigate(['/admin/formularios', templateId]);
               return;
             }
+            this.version.set(v);
             this.isDraft = v.status === 'DRAFT';
             this.loading = false;
           },
