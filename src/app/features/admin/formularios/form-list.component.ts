@@ -16,7 +16,7 @@ import { DatePipe } from '@angular/common';
 @Component({
   selector: 'app-form-list',
   standalone: true,
-  imports: [TableModule, ButtonModule, TagModule, ToastModule, TooltipModule, DialogModule, InputTextModule, FormsModule, RouterLink, DatePipe],
+  imports: [TableModule, ButtonModule, TagModule, ToastModule, TooltipModule, DialogModule, InputTextModule, FormsModule, DatePipe],
   templateUrl: './form-list.component.html',
   providers: [MessageService],
 })

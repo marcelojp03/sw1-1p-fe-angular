@@ -21,7 +21,7 @@ import type { FormFieldDefinition, FormFieldType } from '../form-admin.model';
              (click)="select.emit(f.id)">
           <span class="field-type-badge">{{ typeLabel(f.type) }}</span>
           <strong>{{ f.label || f.key }}</strong>
-          <small *ngIf="f.required" style="color:var(--red-400);"> *</small>
+          @if (f.required) { <small style="color:var(--red-400);"> *</small> }
           @if (!disabled()) {
             <div class="field-actions">
               <p-button icon="pi pi-arrow-up" severity="secondary" variant="text" size="small"

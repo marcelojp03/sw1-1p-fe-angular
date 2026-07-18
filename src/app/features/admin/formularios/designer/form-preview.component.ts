@@ -3,12 +3,13 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CheckboxModule } from 'primeng/checkbox';
+import { DatePickerModule } from 'primeng/datepicker';
 import type { FormFieldDefinition } from '../form-admin.model';
 
 @Component({
   selector: 'app-form-preview',
   standalone: true,
-  imports: [FormsModule, InputTextModule, InputNumberModule, CheckboxModule],
+  imports: [FormsModule, InputTextModule, InputNumberModule, CheckboxModule, DatePickerModule],
   template: `
     <div class="preview">
       <h4 style="margin:0 0 0.5rem;">Vista previa</h4>
@@ -29,10 +30,10 @@ import type { FormFieldDefinition } from '../form-admin.model';
               <p-inputNumber class="w-full" [disabled]="true" />
             }
             @case ('DATE') {
-              <input pInputText placeholder="dd/mm/aaaa" class="w-full" disabled />
+              <p-datepicker class="w-full" [disabled]="true" />
             }
             @case ('DATETIME') {
-              <input pInputText placeholder="dd/mm/aaaa hh:mm" class="w-full" disabled />
+              <p-datepicker class="w-full" [showTime]="true" [disabled]="true" />
             }
           }
         </div>

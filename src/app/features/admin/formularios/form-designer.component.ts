@@ -1,10 +1,10 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { DatePipe, CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormAdminService } from './form-admin.service';
 import { FieldPaletteComponent } from './designer/field-palette.component';
 import { FormCanvasComponent } from './designer/form-canvas.component';
@@ -15,7 +15,7 @@ import type { FormTemplate, FormVersion, FormFieldDefinition, FormFieldType } fr
 @Component({
   selector: 'app-form-designer',
   standalone: true,
-  imports: [ButtonModule, TagModule, ToastModule, RouterLink, DatePipe, CommonModule,
+  imports: [ButtonModule, TagModule, ToastModule, CommonModule,
     FieldPaletteComponent, FormCanvasComponent, FieldPropertiesComponent, FormPreviewComponent],
   templateUrl: './form-designer.component.html',
   styleUrl: './form-designer.component.scss',
@@ -71,7 +71,8 @@ export class FormDesignerComponent implements OnInit {
   }
 
   addField(type: FormFieldType): void {
-    const key = 'campo' + (this.fields().length + 1);
+    if (!this.canEdit()) return;
+    const key = this.generateUniqueKey();
     const field: FormFieldDefinition = {
       id: crypto.randomUUID(),
       key, type, label: 'Nuevo campo', required: false, readOnly: false,
@@ -87,6 +88,7 @@ export class FormDesignerComponent implements OnInit {
   }
 
   updateField(changes: Partial<FormFieldDefinition>): void {
+    if (!this.canEdit()) return;
     const current = this.selectedField();
     if (!current) return;
     this.fields.update(f => f.map(fi => fi.id === current.id ? { ...fi, ...changes } : fi));
@@ -94,23 +96,25 @@ export class FormDesignerComponent implements OnInit {
   }
 
   removeField(id: string): void {
+    if (!this.canEdit()) return;
     this.fields.update(f => f.filter(fi => fi.id !== id));
     if (this.selectedFieldId() === id) this.selectedFieldId.set(null);
     this.markDirty();
   }
 
   moveField(index: number, direction: -1 | 1): void {
-    this.fields.update(f => {
-      const arr = [...f];
-      const target = index + direction;
-      if (target < 0 || target >= arr.length) return arr;
-      [arr[index], arr[target]] = [arr[target], arr[index]];
-      return arr;
-    });
+    if (!this.canEdit()) return;
+    const target = index + direction;
+    const current = this.fields();
+    if (target < 0 || target >= current.length) return;
+    const arr = [...current];
+    [arr[index], arr[target]] = [arr[target], arr[index]];
+    this.fields.set(arr);
     this.markDirty();
   }
 
   guardar(): void {
+    if (!this.canEdit()) return;
     const v = this.version();
     if (!v) return;
     this.service.updateVersion(v.id, this.fields()).subscribe({
@@ -145,6 +149,17 @@ export class FormDesignerComponent implements OnInit {
 
   private markDirty(): void {
     this.isDirty.set(true);
+  }
+
+  private canEdit(): boolean {
+    return this.isDraft && this.version()?.status === 'DRAFT';
+  }
+
+  private generateUniqueKey(): string {
+    const existing = new Set(this.fields().map(f => f.key));
+    let i = 1;
+    while (existing.has('campo' + i)) i++;
+    return 'campo' + i;
   }
 
   statusSeverity(s: string): 'success' | 'warn' | 'secondary' {
