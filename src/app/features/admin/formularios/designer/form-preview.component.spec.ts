@@ -1,0 +1,49 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FormPreviewComponent } from './form-preview.component';
+import type { FormFieldDefinition } from '../form-admin.model';
+
+describe('FormPreviewComponent', () => {
+  let fixture: ComponentFixture<FormPreviewComponent>;
+
+  const field = (type: string, required = false): FormFieldDefinition => ({
+    id: 'f1', key: 'x', type: type as FormFieldDefinition['type'], label: 'Campo', required, readOnly: false, validation: {}, options: [], columns: [],
+  });
+
+  async function render(fields: FormFieldDefinition[]) {
+    await TestBed.configureTestingModule({ imports: [FormPreviewComponent] }).compileComponents();
+    fixture = TestBed.createComponent(FormPreviewComponent);
+    fixture.componentRef.setInput('fields', fields);
+    fixture.detectChanges();
+  }
+
+  it('renders TEXT input', async () => {
+    await render([field('TEXT')]);
+    expect(fixture.debugElement.query(By.css('input[pInputText]'))).toBeTruthy();
+  });
+
+  it('renders TEXTAREA', async () => {
+    await render([field('TEXTAREA')]);
+    expect(fixture.debugElement.query(By.css('textarea'))).toBeTruthy();
+  });
+
+  it('renders NUMBER', async () => {
+    await render([field('NUMBER')]);
+    expect(fixture.debugElement.query(By.css('p-inputNumber'))).toBeTruthy();
+  });
+
+  it('renders DATE with p-datepicker', async () => {
+    await render([field('DATE')]);
+    expect(fixture.debugElement.query(By.css('p-datepicker'))).toBeTruthy();
+  });
+
+  it('renders DATETIME with p-datepicker', async () => {
+    await render([field('DATETIME')]);
+    expect(fixture.debugElement.query(By.css('p-datepicker'))).toBeTruthy();
+  });
+
+  it('shows required asterisk', async () => {
+    await render([field('TEXT', true)]);
+    expect(fixture.nativeElement.textContent).toContain('*');
+  });
+});

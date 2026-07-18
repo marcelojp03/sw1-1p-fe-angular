@@ -92,6 +92,31 @@ describe('FormDesignerComponent', () => {
     expect(component.isDirty()).toBeFalse();
   });
 
+  it('key collision after delete and re-add preserves all uniqueness', async () => {
+    await configure();
+    component.addField('TEXT');   // campo1
+    component.addField('NUMBER'); // campo2
+    const firstId = component.fields()[0].id;
+    component.removeField(firstId); // remove campo1
+    component.addField('DATE');   // should reuse campo1
+    const keys = component.fields().map(f => f.key);
+    expect(keys).toContain('campo1');
+    expect(keys).toContain('campo2');
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it('ARCHIVED rejects all mutations', async () => {
+    await configure('v1', 't1', 'ARCHIVED');
+    component.addField('TEXT');
+    component.updateField({ label: 'X' });
+    component.removeField('x');
+    component.moveField(0, 1);
+    component.guardar();
+    expect(component.fields()).toEqual([]);
+    expect(component.isDirty()).toBeFalse();
+    expect(service.updateVersion).not.toHaveBeenCalled();
+  });
+
   it('validate shows errors', async () => {
     await configure();
     service.validateVersion.and.returnValue(of({ valid: false, errors: ['E1', 'E2'] }));

@@ -30,10 +30,10 @@ import type { FormFieldDefinition } from '../form-admin.model';
               <p-inputNumber class="w-full" [disabled]="true" />
             }
             @case ('DATE') {
-              <p-datepicker class="w-full" [disabled]="true" />
+              <p-datepicker [disabled]="true" dateFormat="dd/mm/yy" styleClass="w-full" />
             }
             @case ('DATETIME') {
-              <p-datepicker class="w-full" [showTime]="true" [disabled]="true" />
+              <p-datepicker [disabled]="true" [showTime]="true" [showSeconds]="false" dateFormat="dd/mm/yy" styleClass="w-full" />
             }
           }
         </div>
