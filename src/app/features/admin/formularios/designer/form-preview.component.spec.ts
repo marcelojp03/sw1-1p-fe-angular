@@ -50,4 +50,20 @@ describe('FormPreviewComponent', () => {
     await render([field('TEXT', true)]);
     expect(fixture.nativeElement.textContent).toContain('*');
   });
+
+  it('renders SELECT with p-select', async () => {
+    await render([{ ...field('SELECT'), options: [{ value: 'A', label: 'Op A' }] }]);
+    expect(fixture.debugElement.query(By.css('p-select'))).toBeTruthy();
+  });
+
+  it('renders CHECKBOX binary', async () => {
+    await render([field('CHECKBOX')]);
+    expect(fixture.debugElement.query(By.css('p-checkbox'))).toBeTruthy();
+  });
+
+  it('renders CHECKLIST with multiple checkboxes', async () => {
+    await render([{ ...field('CHECKLIST'), options: [{ value: 'A', label: 'A' }, { value: 'B', label: 'B' }] }]);
+    const cbs = fixture.debugElement.queryAll(By.css('p-checkbox'));
+    expect(cbs.length).toBe(2);
+  });
 });

@@ -43,6 +43,30 @@ describe('FieldPaletteComponent', () => {
     expect(component.add.emit).toHaveBeenCalledWith('DATETIME');
   });
 
+  it('emits SELECT', () => {
+    spyOn(component.add, 'emit');
+    fixture.debugElement.queryAll(By.css('button'))[5].nativeElement.click();
+    expect(component.add.emit).toHaveBeenCalledWith('SELECT');
+  });
+
+  it('emits RADIO', () => {
+    spyOn(component.add, 'emit');
+    fixture.debugElement.queryAll(By.css('button'))[6].nativeElement.click();
+    expect(component.add.emit).toHaveBeenCalledWith('RADIO');
+  });
+
+  it('emits CHECKBOX', () => {
+    spyOn(component.add, 'emit');
+    fixture.debugElement.queryAll(By.css('button'))[7].nativeElement.click();
+    expect(component.add.emit).toHaveBeenCalledWith('CHECKBOX');
+  });
+
+  it('emits CHECKLIST', () => {
+    spyOn(component.add, 'emit');
+    fixture.debugElement.queryAll(By.css('button'))[8].nativeElement.click();
+    expect(component.add.emit).toHaveBeenCalledWith('CHECKLIST');
+  });
+
   it('does not emit when disabled', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();

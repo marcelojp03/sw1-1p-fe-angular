@@ -4,11 +4,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { CheckboxModule } from 'primeng/checkbox';
 import { InputNumberModule } from 'primeng/inputnumber';
 import type { FormFieldDefinition } from '../form-admin.model';
+import { OptionEditorComponent } from './option-editor.component';
 
 @Component({
   selector: 'app-field-properties',
   standalone: true,
-  imports: [FormsModule, InputTextModule, CheckboxModule, InputNumberModule],
+  imports: [FormsModule, InputTextModule, CheckboxModule, InputNumberModule, OptionEditorComponent],
   template: `
     <div class="props">
       <h4 style="margin:0 0 0.5rem;">Propiedades</h4>
@@ -40,6 +41,9 @@ import type { FormFieldDefinition } from '../form-admin.model';
           <p-checkbox [ngModel]="f.readOnly" (ngModelChange)="update({readOnly: $event})" [binary]="true" [disabled]="disabled()" />
           <label>Solo lectura</label>
         </div>
+        @if (f.type === 'SELECT' || f.type === 'RADIO' || f.type === 'CHECKLIST') {
+          <app-option-editor [(options)]="f.options" [disabled]="disabled()" (optionsChange)="changed.emit({options: $event})" />
+        }
         @if (f.type === 'TEXT' || f.type === 'TEXTAREA') {
           <div class="prop-group">
             <label>Longitud mínima</label>
@@ -62,6 +66,16 @@ import type { FormFieldDefinition } from '../form-admin.model';
           <div class="prop-group">
             <label>Máximo</label>
             <p-inputNumber [ngModel]="f.validation.max" (ngModelChange)="updateValidation({max: $event})" class="w-full" [disabled]="disabled()" />
+          </div>
+        }
+        @if (f.type === 'CHECKLIST') {
+          <div class="prop-group">
+            <label>Mínimo de ítems</label>
+            <p-inputNumber [ngModel]="f.validation.minItems" (ngModelChange)="updateValidation({minItems: $event})" class="w-full" [disabled]="disabled()" />
+          </div>
+          <div class="prop-group">
+            <label>Máximo de ítems</label>
+            <p-inputNumber [ngModel]="f.validation.maxItems" (ngModelChange)="updateValidation({maxItems: $event})" class="w-full" [disabled]="disabled()" />
           </div>
         }
         @if (f.type !== 'DATE' && f.type !== 'DATETIME') {

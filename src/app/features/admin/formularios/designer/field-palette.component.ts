@@ -36,5 +36,9 @@ export class FieldPaletteComponent {
     { type: 'NUMBER', label: 'Número', icon: 'pi pi-hashtag' },
     { type: 'DATE', label: 'Fecha', icon: 'pi pi-calendar' },
     { type: 'DATETIME', label: 'Fecha y hora', icon: 'pi pi-clock' },
+    { type: 'SELECT', label: 'Selección', icon: 'pi pi-list' },
+    { type: 'RADIO', label: 'Radio', icon: 'pi pi-circle' },
+    { type: 'CHECKBOX', label: 'Checkbox', icon: 'pi pi-check-square' },
+    { type: 'CHECKLIST', label: 'Checklist', icon: 'pi pi-check' },
   ];
 }
