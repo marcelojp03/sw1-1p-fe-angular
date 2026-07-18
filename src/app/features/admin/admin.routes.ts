@@ -5,7 +5,6 @@ export default [
     { path: 'organizacion', loadComponent: () => import('./organizacion/admin-organizacion.component').then(m => m.AdminOrganizacionComponent) },
     { path: 'usuarios', loadComponent: () => import('./usuarios/admin-usuarios.component').then(m => m.AdminUsuariosComponent) },
     { path: 'politicas', loadComponent: () => import('./politicas/admin-politicas.component').then(m => m.AdminPoliticasComponent) },
-    { path: 'politicas/:id/editar', loadComponent: () => import('./politicas/admin-politica-diseñador.component').then(m => m.AdminPoliticaDiseñadorComponent) },
     { path: 'politicas/:policyId/versiones/:versionId/disenador', loadComponent: () => import('./politicas/admin-politica-disenador-bpmn.component').then(m => m.AdminPoliticaDisenadorBpmnComponent) },
     { path: 'monitoreo', loadComponent: () => import('./monitoreo/admin-monitoreo.component').then(m => m.AdminMonitoreoComponent) },
     { path: 'documentos', loadComponent: () => import('../documents/documents-page.component').then(m => m.DocumentsPageComponent) },

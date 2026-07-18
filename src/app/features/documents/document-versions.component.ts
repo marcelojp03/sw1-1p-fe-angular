@@ -222,7 +222,7 @@ export class DocumentVersionsComponent implements OnChanges {
         return type === 'SIGNED' ? 'success' : type === 'EDITABLE' ? 'warn' : 'info';
     }
 
-    auditSeverity(action: string): string {
+    auditSeverity(action: string): 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' {
         if (['UPLOADED', 'SIGNED', 'APPROVED'].includes(action)) return 'success';
         if (['EDIT_STARTED', 'EDIT_SAVED', 'VIEWED', 'DOWNLOADED'].includes(action)) return 'info';
         if (['CONVERTED'].includes(action)) return 'warn';
