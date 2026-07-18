@@ -15,43 +15,39 @@ describe('FieldPaletteComponent', () => {
 
   it('emits TEXT', () => {
     spyOn(component.add, 'emit');
-    const btn = fixture.debugElement.queryAll(By.css('button'))[0];
-    btn.nativeElement.click();
+    fixture.debugElement.queryAll(By.css('button'))[0].nativeElement.click();
     expect(component.add.emit).toHaveBeenCalledWith('TEXT');
   });
 
   it('emits TEXTAREA', () => {
     spyOn(component.add, 'emit');
-    const btn = fixture.debugElement.queryAll(By.css('button'))[1];
-    btn.nativeElement.click();
+    fixture.debugElement.queryAll(By.css('button'))[1].nativeElement.click();
     expect(component.add.emit).toHaveBeenCalledWith('TEXTAREA');
   });
 
   it('emits NUMBER', () => {
     spyOn(component.add, 'emit');
-    const btn = fixture.debugElement.queryAll(By.css('button'))[2];
-    btn.nativeElement.click();
+    fixture.debugElement.queryAll(By.css('button'))[2].nativeElement.click();
     expect(component.add.emit).toHaveBeenCalledWith('NUMBER');
   });
 
   it('emits DATE', () => {
     spyOn(component.add, 'emit');
-    const btn = fixture.debugElement.queryAll(By.css('button'))[3];
-    btn.nativeElement.click();
+    fixture.debugElement.queryAll(By.css('button'))[3].nativeElement.click();
     expect(component.add.emit).toHaveBeenCalledWith('DATE');
   });
 
   it('emits DATETIME', () => {
     spyOn(component.add, 'emit');
-    const btn = fixture.debugElement.queryAll(By.css('button'))[4];
-    btn.nativeElement.click();
+    fixture.debugElement.queryAll(By.css('button'))[4].nativeElement.click();
     expect(component.add.emit).toHaveBeenCalledWith('DATETIME');
   });
 
-  it('disabled prevents clicks', () => {
+  it('does not emit when disabled', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
-    const btns = fixture.debugElement.queryAll(By.css('button'));
-    expect(btns.every(b => b.nativeElement.disabled)).toBeTrue();
+    spyOn(component.add, 'emit');
+    fixture.debugElement.queryAll(By.css('button'))[0].nativeElement.click();
+    expect(component.add.emit).not.toHaveBeenCalled();
   });
 });

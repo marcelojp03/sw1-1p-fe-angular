@@ -39,22 +39,29 @@ describe('FormCanvasComponent', () => {
     expect(component.remove.emit).toHaveBeenCalledWith('f1');
   });
 
-  it('emits moveUp and moveDown', () => {
-    spyOn(component.moveUp, 'emit');
+  it('emits moveDown for first item', () => {
     spyOn(component.moveDown, 'emit');
     fixture.componentRef.setInput('fields', [textField, numField]);
     fixture.detectChanges();
-    const btns = fixture.debugElement.queryAll(By.css('button'));
-    btns[1].nativeElement.click();
+    fixture.debugElement.queryAll(By.css('button'))[1].nativeElement.click();
     expect(component.moveDown.emit).toHaveBeenCalledWith(0);
+  });
+
+  it('emits moveUp for second item', () => {
+    spyOn(component.moveUp, 'emit');
+    fixture.componentRef.setInput('fields', [textField, numField]);
+    fixture.detectChanges();
+    const rows = fixture.debugElement.queryAll(By.css('.field-row'));
+    const secondRowBtns = rows[1].queryAll(By.css('button'));
+    secondRowBtns[0].nativeElement.click(); // moveUp
+    expect(component.moveUp.emit).toHaveBeenCalledWith(1);
   });
 
   it('hides actions when disabled', () => {
     fixture.componentRef.setInput('fields', [textField]);
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
-    const actions = fixture.debugElement.query(By.css('.field-actions'));
-    expect(actions).toBeNull();
+    expect(fixture.debugElement.query(By.css('.field-actions'))).toBeNull();
   });
 
   it('shows required asterisk', () => {

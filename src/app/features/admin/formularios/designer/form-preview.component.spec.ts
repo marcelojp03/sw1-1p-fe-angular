@@ -32,14 +32,18 @@ describe('FormPreviewComponent', () => {
     expect(fixture.debugElement.query(By.css('p-inputNumber'))).toBeTruthy();
   });
 
-  it('renders DATE with p-datepicker', async () => {
+  it('renders DATE p-datepicker without time', async () => {
     await render([field('DATE')]);
-    expect(fixture.debugElement.query(By.css('p-datepicker'))).toBeTruthy();
+    const dp = fixture.debugElement.query(By.css('p-datepicker'));
+    expect(dp).toBeTruthy();
+    expect(dp.componentInstance.showTime).toBeFalsy();
   });
 
-  it('renders DATETIME with p-datepicker', async () => {
+  it('renders DATETIME p-datepicker with time enabled', async () => {
     await render([field('DATETIME')]);
-    expect(fixture.debugElement.query(By.css('p-datepicker'))).toBeTruthy();
+    const dp = fixture.debugElement.query(By.css('p-datepicker'));
+    expect(dp).toBeTruthy();
+    expect(dp.componentInstance.showTime).toBeTrue();
   });
 
   it('shows required asterisk', async () => {
