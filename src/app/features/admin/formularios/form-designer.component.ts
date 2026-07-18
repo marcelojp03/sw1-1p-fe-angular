@@ -1,18 +1,24 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { FormAdminService } from './form-admin.service';
-import type { FormTemplate, FormVersion } from './form-admin.model';
 import { DatePipe, CommonModule } from '@angular/common';
+import { FormAdminService } from './form-admin.service';
+import { FieldPaletteComponent } from './designer/field-palette.component';
+import { FormCanvasComponent } from './designer/form-canvas.component';
+import { FieldPropertiesComponent } from './designer/field-properties.component';
+import { FormPreviewComponent } from './designer/form-preview.component';
+import type { FormTemplate, FormVersion, FormFieldDefinition, FormFieldType } from './form-admin.model';
 
 @Component({
   selector: 'app-form-designer',
   standalone: true,
-  imports: [ButtonModule, TagModule, ToastModule, RouterLink, DatePipe, CommonModule],
+  imports: [ButtonModule, TagModule, ToastModule, RouterLink, DatePipe, CommonModule,
+    FieldPaletteComponent, FormCanvasComponent, FieldPropertiesComponent, FormPreviewComponent],
   templateUrl: './form-designer.component.html',
+  styleUrl: './form-designer.component.scss',
   providers: [MessageService],
 })
 export class FormDesignerComponent implements OnInit {
@@ -25,8 +31,17 @@ export class FormDesignerComponent implements OnInit {
   version = signal<FormVersion | null>(null);
   loading = true;
   isDraft = false;
+
+  fields = signal<FormFieldDefinition[]>([]);
+  selectedFieldId = signal<string | null>(null);
+  isDirty = signal(false);
   validationErrors = signal<string[]>([]);
-  isDirty = false;
+
+  selectedField = computed(() => {
+    const id = this.selectedFieldId();
+    if (!id) return null;
+    return this.fields().find(f => f.id === id) ?? null;
+  });
 
   ngOnInit(): void {
     const templateId = this.route.snapshot.paramMap.get('templateId');
@@ -40,12 +55,12 @@ export class FormDesignerComponent implements OnInit {
           next: (v) => {
             if (v.formTemplateId !== templateId) {
               this.loading = false;
-              this.message.add({ severity: 'error', summary: 'Versión inválida', detail: 'La versión no pertenece a este formulario' });
               this.router.navigate(['/admin/formularios', templateId]);
               return;
             }
             this.version.set(v);
             this.isDraft = v.status === 'DRAFT';
+            this.fields.set(structuredClone(v.fields ?? []));
             this.loading = false;
           },
           error: () => this.router.navigate(['/admin/formularios']),
@@ -55,22 +70,58 @@ export class FormDesignerComponent implements OnInit {
     });
   }
 
-  statusSeverity(s: string): 'success' | 'warn' | 'secondary' {
-    if (s === 'PUBLISHED') return 'success';
-    if (s === 'DRAFT') return 'warn';
-    return 'secondary';
+  addField(type: FormFieldType): void {
+    const key = 'campo' + (this.fields().length + 1);
+    const field: FormFieldDefinition = {
+      id: crypto.randomUUID(),
+      key, type, label: 'Nuevo campo', required: false, readOnly: false,
+      validation: {}, options: [], columns: [],
+    };
+    this.fields.update(f => [...f, field]);
+    this.selectedFieldId.set(field.id);
+    this.markDirty();
+  }
+
+  selectField(id: string): void {
+    this.selectedFieldId.set(id);
+  }
+
+  updateField(changes: Partial<FormFieldDefinition>): void {
+    const current = this.selectedField();
+    if (!current) return;
+    this.fields.update(f => f.map(fi => fi.id === current.id ? { ...fi, ...changes } : fi));
+    this.markDirty();
+  }
+
+  removeField(id: string): void {
+    this.fields.update(f => f.filter(fi => fi.id !== id));
+    if (this.selectedFieldId() === id) this.selectedFieldId.set(null);
+    this.markDirty();
+  }
+
+  moveField(index: number, direction: -1 | 1): void {
+    this.fields.update(f => {
+      const arr = [...f];
+      const target = index + direction;
+      if (target < 0 || target >= arr.length) return arr;
+      [arr[index], arr[target]] = [arr[target], arr[index]];
+      return arr;
+    });
+    this.markDirty();
   }
 
   guardar(): void {
     const v = this.version();
     if (!v) return;
-    this.service.updateVersion(v.id, v.fields).subscribe({
-      next: (updated: FormVersion) => {
+    this.service.updateVersion(v.id, this.fields()).subscribe({
+      next: (updated) => {
         this.version.set(updated);
-        this.isDirty = false;
+        this.fields.set(structuredClone(updated.fields ?? []));
+        this.isDirty.set(false);
         this.message.add({ severity: 'success', summary: 'Guardado', detail: 'DRAFT actualizado' });
       },
-      error: (err: { error?: { detail?: string } }) => this.message.add({ severity: 'error', summary: 'Error', detail: err.error?.detail ?? 'Error al guardar' }),
+      error: (err: { error?: { detail?: string } }) =>
+        this.message.add({ severity: 'error', summary: 'Error', detail: err.error?.detail ?? 'Error al guardar' }),
     });
   }
 
@@ -82,26 +133,23 @@ export class FormDesignerComponent implements OnInit {
         this.validationErrors.set(r.errors);
         if (r.valid) this.message.add({ severity: 'success', summary: 'Válido', detail: 'No se encontraron errores' });
       },
-      error: (err: { error?: { detail?: string } }) => this.message.add({ severity: 'error', summary: 'Error', detail: err.error?.detail ?? 'Error al validar' }),
-    });
-  }
-
-  publicar(): void {
-    const v = this.version();
-    if (!v) return;
-    this.service.publishVersion(v.id).subscribe({
-      next: (pub: FormVersion) => {
-        this.version.set(pub);
-        this.isDraft = false;
-        this.isDirty = false;
-        this.message.add({ severity: 'success', summary: 'Publicado', detail: 'Versión publicada (inmutable)' });
-      },
-      error: (err: { error?: { detail?: string } }) => this.message.add({ severity: 'error', summary: 'Error', detail: err.error?.detail ?? 'Error al publicar' }),
+      error: (err: { error?: { detail?: string } }) =>
+        this.message.add({ severity: 'error', summary: 'Error', detail: err.error?.detail ?? 'Error al validar' }),
     });
   }
 
   volver(): void {
     const t = this.template();
     if (t) this.router.navigate([`/admin/formularios/${t.id}`]);
+  }
+
+  private markDirty(): void {
+    this.isDirty.set(true);
+  }
+
+  statusSeverity(s: string): 'success' | 'warn' | 'secondary' {
+    if (s === 'PUBLISHED') return 'success';
+    if (s === 'DRAFT') return 'warn';
+    return 'secondary';
   }
 }

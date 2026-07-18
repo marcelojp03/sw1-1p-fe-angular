@@ -1,59 +1,104 @@
-# Sakai19
+# SI2 G2 — Frontend Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.5.
+[![Angular](https://img.shields.io/badge/Angular-20-DD0031.svg)](https://angular.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
+[![PrimeNG](https://img.shields.io/badge/PrimeNG-20-3B82F6.svg)](https://primeng.org/)
+[![bpmn-js](https://img.shields.io/badge/bpmn--js-18.14.0-52B415.svg)](https://bpmn.io/)
 
-## Development server
+Portal administrativo y operativo — UAGRM Sistemas de Información 2, Grupo 2.
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
-```
+## Stack
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+| Capa | Tecnología |
+|---|---|
+| Framework | Angular 20 (standalone components, signals) |
+| Lenguaje | TypeScript 5 |
+| UI | PrimeNG 20 + Tailwind CSS 4 |
+| Diseñador BPMN | bpmn-js 18.14.0 |
+| HTTP | `provideHttpClient` + JWT interceptor |
+| Testing | Karma + Jasmine |
+| Editor oficina | OnlyOffice Document Server |
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Requisitos previos
 
-```bash
-ng generate component component-name
-```
+- Node.js >= 20
+- npm >= 10
+- Angular CLI (`npm install -g @angular/cli`)
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Levantar el proyecto
 
 ```bash
-ng test
+cd sw1-1p-fe-angular
+
+# Instalar dependencias
+npm install
+
+# Servidor de desarrollo (puerto 4200)
+npm run start
+
+# Build de producción
+npm run build
+
+# Ejecutar tests (25 tests)
+npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
-## Running end-to-end tests
+---
 
-For end-to-end (e2e) testing, run:
+## Estructura del proyecto
 
-```bash
-ng e2e
+```
+src/app/
+├── core/
+│   ├── auth/          — autenticación JWT, guards
+│   ├── guards/        — role.guard.ts, auth.guard.ts
+│   ├── http/          — interceptors, configuración HTTP
+│   └── services/      — servicios compartidos (documentos, OnlyOffice)
+├── config/
+│   ├── layout/        — shells (admin, officer, client)
+│   └── router/        — rutas principales
+├── features/
+│   ├── admin/
+│   │   ├── politicas/     — CRUD políticas, diseñador bpmn-js
+│   │   ├── formularios/   — FormTemplate + FormVersion designer
+│   │   ├── organizacion/  — gestión de organización
+│   │   ├── usuarios/      — gestión de usuarios
+│   │   ├── documentos/    — repositorio documental
+│   │   └── monitoreo/     — dashboard de monitoreo
+│   ├── officer/
+│   │   ├── tareas/        — bandeja de tareas
+│   │   ├── tramites/      — gestión de trámites
+│   │   └── clientes/      — gestión de clientes
+│   └── perfil/            — perfil de usuario
+├── shared/
+│   └── widgets/           — componentes UI reutilizables
+└── environments/
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
+## Roles con acceso al portal
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Rol | Funcionalidades |
+|---|---|
+| `ADMIN` | CRUD políticas, formularios, organizaciones, usuarios, reportes |
+| `OFFICER` | Bandeja de tareas, trámites, documentos, clientes |
+
+---
+
+## Rutas principales
+
+| Ruta | Componente | Rol |
+|---|---|---|
+| `/admin/politicas` | Listado de políticas | ADMIN |
+| `/admin/politicas/.../disenador` | Diseñador BPMN | ADMIN |
+| `/admin/formularios` | Listado de formularios | ADMIN |
+| `/admin/formularios/.../disenador` | Diseñador de formularios | ADMIN |
+| `/officer/tareas` | Bandeja de tareas | OFFICER |
+| `/officer/tramites` | Trámites | OFFICER |

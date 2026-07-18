@@ -1,0 +1,19 @@
+.designer-layout {
+  display: flex;
+  gap: 1rem;
+  min-height: 400px;
+}
+.panel {
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  background: var(--surface-card);
+}
+.panel-palette { width: 160px; flex-shrink: 0; }
+.panel-canvas { flex: 1; }
+.panel-props { width: 260px; flex-shrink: 0; }
+.preview-section {
+  border: 1px solid var(--surface-border);
+  border-radius: 8px;
+  padding: 0.5rem;
+  background: var(--surface-card);
+}
