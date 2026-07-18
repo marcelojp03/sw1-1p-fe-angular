@@ -1,0 +1,66 @@
+<p-toast />
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2 style="margin: 0;">Formularios</h2>
+    <p-button label="Nuevo formulario" icon="pi pi-plus" (onClick)="showCreateDialog = true" />
+  </div>
+
+  <p-table #dt [value]="templates()" [loading]="loading" [paginator]="true" [rows]="10"
+           [globalFilterFields]="['code','name']" styleClass="p-datatable-sm">
+    <ng-template #caption>
+      <div style="display:flex; justify-content:flex-end;">
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input pInputText placeholder="Buscar..." (input)="dt.filterGlobal($any($event.target).value, 'contains')" />
+        </span>
+      </div>
+    </ng-template>
+    <ng-template #header>
+      <tr>
+        <th pSortableColumn="code">Código <p-sortIcon field="code" /></th>
+        <th pSortableColumn="name">Nombre <p-sortIcon field="name" /></th>
+        <th>Activo</th>
+        <th pSortableColumn="updatedAt">Actualizado <p-sortIcon field="updatedAt" /></th>
+        <th style="width:12rem;">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-t>
+      <tr>
+        <td>{{ t.code }}</td>
+        <td>{{ t.name }}</td>
+        <td><p-tag [value]="t.active ? 'Activo' : 'Inactivo'" [severity]="t.active ? 'success' : 'secondary'" /></td>
+        <td>{{ t.updatedAt | date:'short' }}</td>
+        <td>
+          <p-button icon="pi pi-list" severity="info" variant="text" pTooltip="Versiones" (onClick)="verVersiones(t)" />
+          <p-button icon="pi pi-power-off" severity="warn" variant="text"
+            [pTooltip]="t.active ? 'Desactivar' : 'Activar'" (onClick)="toggleActive(t)" />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="5" style="text-align:center;">No hay formularios creados</td></tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-dialog [(visible)]="showCreateDialog" header="Nuevo formulario" [modal]="true" [style]="{ width: '450px' }">
+  <div style="display:flex; flex-direction:column; gap:0.75rem;">
+    <div>
+      <label>Código</label>
+      <input pInputText [(ngModel)]="newCode" class="w-full" placeholder="Ej: FORM_SOLICITUD" />
+    </div>
+    <div>
+      <label>Nombre</label>
+      <input pInputText [(ngModel)]="newName" class="w-full" placeholder="Ej: Solicitud de licencia" />
+    </div>
+    <div>
+      <label>Descripción</label>
+      <input pInputText [(ngModel)]="newDescription" class="w-full" placeholder="Opcional" />
+    </div>
+  </div>
+  <ng-template #footer>
+    <p-button label="Cancelar" severity="secondary" (onClick)="showCreateDialog = false" />
+    <p-button label="Crear" (onClick)="crear()" [disabled]="!newCode.trim() || !newName.trim()" />
+  </ng-template>
+</p-dialog>

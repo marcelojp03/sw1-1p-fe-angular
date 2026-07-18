@@ -1,0 +1,43 @@
+<p-toast />
+
+<div class="card" *ngIf="template() as t">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <div>
+      <h2 style="margin:0;">{{ t.name }}</h2>
+      <small style="color:var(--text-color-secondary);">Código: {{ t.code }} &middot; {{ t.active ? 'Activo' : 'Inactivo' }}</small>
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+      <p-button label="Volver" icon="pi pi-arrow-left" severity="secondary" routerLink="/admin/formularios" />
+      <p-button label="Nueva versión" icon="pi pi-plus" (onClick)="crearVersion()" />
+    </div>
+  </div>
+
+  <p-table [value]="versions()" [loading]="loading" styleClass="p-datatable-sm">
+    <ng-template #header>
+      <tr>
+        <th>Versión</th>
+        <th>Estado</th>
+        <th>Creada</th>
+        <th>Actualizada</th>
+        <th>Publicada</th>
+        <th style="width:10rem;">Acciones</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-v>
+      <tr>
+        <td><strong>v{{ v.versionNumber }}</strong></td>
+        <td><p-tag [value]="v.status" [severity]="statusSeverity(v.status)" /></td>
+        <td>{{ v.createdAt | date:'short' }}</td>
+        <td>{{ v.updatedAt | date:'short' }}</td>
+        <td>{{ v.publishedAt ? (v.publishedAt | date:'short') : '—' }}</td>
+        <td>
+          <p-button icon="pi pi-pencil" severity="info" variant="text" pTooltip="Abrir diseñador"
+            [disabled]="v.status === 'ARCHIVED'" (onClick)="abrirDisenador(v)" />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr><td colspan="6" style="text-align:center;">No hay versiones. Creá la primera.</td></tr>
+    </ng-template>
+  </p-table>
+</div>

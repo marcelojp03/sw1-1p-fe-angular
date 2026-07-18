@@ -1,0 +1,66 @@
+<p-toast />
+
+<div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0;">
+  <div>
+    <h2 style="margin:0;" *ngIf="template() as t">{{ t.name }}</h2>
+    <small style="color:var(--text-color-secondary);" *ngIf="version() as v">
+      v{{ v.versionNumber }} &middot;
+      <p-tag [value]="v.status" [severity]="isDraft ? 'warn' : 'success'" style="vertical-align:middle;" />
+    </small>
+  </div>
+  <div style="display:flex; gap:0.5rem;">
+    <p-button label="Volver" icon="pi pi-arrow-left" severity="secondary" (onClick)="volver()" />
+    @if (isDraft) {
+      <p-button label="Guardar" icon="pi pi-save" severity="info" (onClick)="guardar()" />
+      <p-button label="Validar" icon="pi pi-check-circle" severity="help" (onClick)="validar()" />
+      <p-button label="Publicar" icon="pi pi-send" severity="success" (onClick)="publicar()" />
+    }
+  </div>
+</div>
+
+@if (validationErrors().length) {
+  <div style="background:var(--red-50); border:1px solid var(--red-300); padding:0.75rem; border-radius:6px; margin-bottom:1rem;">
+    <strong>Errores de validación:</strong>
+    <ul style="margin:0.25rem 0 0 1rem;">
+      @for (e of validationErrors(); track e) {
+        <li>{{ e }}</li>
+      }
+    </ul>
+  </div>
+}
+
+<div style="display:flex; gap:1rem; min-height:400px;" *ngIf="version() as v">
+  <!-- Palette -->
+  <div style="width:160px; border:1px solid var(--surface-border); border-radius:8px; padding:0.75rem;">
+    <h4 style="margin-top:0;">Paleta</h4>
+    <p style="color:var(--text-color-secondary); font-size:0.85rem;">
+      @if (isDraft) { Arrastrá campos al canvas. } @else { Vista solo lectura. }
+    </p>
+  </div>
+
+  <!-- Canvas -->
+  <div style="flex:1; border:1px solid var(--surface-border); border-radius:8px; padding:0.75rem; min-height:300px;">
+    <h4 style="margin-top:0;">Campos</h4>
+    @if (v.fields.length === 0) {
+      <p style="color:var(--text-color-secondary);">No hay campos. @if (isDraft) { Agregá campos desde la paleta. }</p>
+    }
+    @for (f of v.fields; track f.id) {
+      <div style="padding:0.5rem; margin-bottom:0.25rem; background:var(--surface-100); border-radius:4px;">
+        <strong>{{ f.label || f.key }}</strong>
+        <small style="color:var(--text-color-secondary);"> &middot; {{ f.type }} &middot; {{ f.required ? 'Requerido' : 'Opcional' }}</small>
+      </div>
+    }
+  </div>
+
+  <!-- Properties -->
+  <div style="width:220px; border:1px solid var(--surface-border); border-radius:8px; padding:0.75rem;">
+    <h4 style="margin-top:0;">Propiedades</h4>
+    <p style="color:var(--text-color-secondary); font-size:0.85rem;">Seleccioná un campo para editar sus propiedades.</p>
+  </div>
+</div>
+
+@if (loading) {
+  <div style="display:flex; justify-content:center; padding:3rem;">
+    <i class="pi pi-spin pi-spinner" style="font-size:2rem;"></i>
+  </div>
+}
