@@ -88,4 +88,21 @@ describe('FormPreviewComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('B');
     expect(cbs.every(checkbox => checkbox.componentInstance.disabled())).toBeTrue();
   });
+
+  it('renders GRID headers, required marker and all disabled column controls', async () => {
+    await render([{ ...field('GRID'), columns: [
+      { id: 'c1', key: 't', label: 'Texto', type: 'TEXT', required: true, options: [] },
+      { id: 'c2', key: 'n', label: 'Número', type: 'NUMBER', required: false, options: [] },
+      { id: 'c3', key: 'd', label: 'Fecha', type: 'DATE', required: false, options: [] },
+      { id: 'c4', key: 's', label: 'Selección', type: 'SELECT', required: false, options: [{ value: 'A', label: 'A' }] },
+      { id: 'c5', key: 'c', label: 'Check', type: 'CHECKBOX', required: false, options: [] },
+    ] }]);
+    expect(fixture.debugElement.query(By.css('table'))).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Texto'); expect(fixture.nativeElement.textContent).toContain('*');
+    expect((fixture.debugElement.query(By.css('input[pInputText]')).nativeElement as HTMLInputElement).disabled).toBeTrue();
+    expect(fixture.debugElement.query(By.css('p-inputNumber')).componentInstance.disabled()).toBeTrue();
+    expect(fixture.debugElement.query(By.css('p-datepicker')).componentInstance.disabled()).toBeTrue();
+    expect(fixture.debugElement.query(By.directive(Select)).componentInstance.disabled()).toBeTrue();
+    expect(fixture.debugElement.query(By.directive(Checkbox)).componentInstance.disabled()).toBeTrue();
+  });
 });

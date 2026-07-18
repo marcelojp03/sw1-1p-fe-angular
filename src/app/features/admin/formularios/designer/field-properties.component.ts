@@ -5,11 +5,12 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { InputNumberModule } from 'primeng/inputnumber';
 import type { FormFieldDefinition } from '../form-admin.model';
 import { OptionEditorComponent } from './option-editor.component';
+import { GridColumnEditorComponent } from './grid-column-editor.component';
 
 @Component({
   selector: 'app-field-properties',
   standalone: true,
-  imports: [FormsModule, InputTextModule, CheckboxModule, InputNumberModule, OptionEditorComponent],
+  imports: [FormsModule, InputTextModule, CheckboxModule, InputNumberModule, OptionEditorComponent, GridColumnEditorComponent],
   template: `
     <div class="props">
       <h4 style="margin:0 0 0.5rem;">Propiedades</h4>
@@ -77,6 +78,11 @@ import { OptionEditorComponent } from './option-editor.component';
             <label>Máximo de ítems</label>
             <p-inputNumber [ngModel]="f.validation.maxItems" (ngModelChange)="updateValidation({maxItems: $event})" class="w-full" [disabled]="disabled()" />
           </div>
+        }
+        @if (f.type === 'GRID') {
+          <app-grid-column-editor [columns]="f.columns" [disabled]="disabled()" (columnsChange)="changed.emit({columns: $event})" />
+          <div class="prop-group"><label>Mínimo de filas</label><p-inputNumber [ngModel]="f.validation.minRows" (ngModelChange)="updateValidation({minRows: $event})" [disabled]="disabled()" /></div>
+          <div class="prop-group"><label>Máximo de filas</label><p-inputNumber [ngModel]="f.validation.maxRows" (ngModelChange)="updateValidation({maxRows: $event})" [disabled]="disabled()" /></div>
         }
         @if (f.type !== 'DATE' && f.type !== 'DATETIME') {
           <div class="prop-group">

@@ -40,5 +40,6 @@ export class FieldPaletteComponent {
     { type: 'RADIO', label: 'Radio', icon: 'pi pi-circle' },
     { type: 'CHECKBOX', label: 'Checkbox', icon: 'pi pi-check-square' },
     { type: 'CHECKLIST', label: 'Checklist', icon: 'pi pi-check' },
+    { type: 'GRID', label: 'Tabla', icon: 'pi pi-table' },
   ];
 }

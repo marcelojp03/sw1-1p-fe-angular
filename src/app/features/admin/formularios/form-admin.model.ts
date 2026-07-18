@@ -53,6 +53,8 @@ export interface FieldValidation {
   regex?: string;
   minItems?: number;
   maxItems?: number;
+  minRows?: number;
+  maxRows?: number;
   customMessage?: string;
 }
 

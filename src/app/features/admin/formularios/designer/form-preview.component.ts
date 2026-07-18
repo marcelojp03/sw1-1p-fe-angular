@@ -59,6 +59,21 @@ import type { FormFieldDefinition } from '../form-admin.model';
                 </div>
               }
             }
+            @case ('GRID') {
+              <table class="grid-preview"><thead><tr>
+                @for (column of f.columns; track column.id) { <th>{{ column.label }} @if (column.required) { <span>*</span> }</th> }
+              </tr></thead><tbody><tr>
+                @for (column of f.columns; track column.id) { <td>
+                  @switch (column.type) {
+                    @case ('TEXT') { <input pInputText disabled /> }
+                    @case ('NUMBER') { <p-inputNumber [disabled]="true" /> }
+                    @case ('DATE') { <p-datepicker [disabled]="true" /> }
+                    @case ('SELECT') { <p-select [options]="column.options" optionLabel="label" optionValue="value" [disabled]="true" /> }
+                    @case ('CHECKBOX') { <p-checkbox [binary]="true" [disabled]="true" /> }
+                  }
+                </td> }
+              </tr></tbody></table>
+            }
           }
         </div>
       }
@@ -68,6 +83,7 @@ import type { FormFieldDefinition } from '../form-admin.model';
     .preview { padding:0.5rem; }
     .preview-field { margin-bottom:1rem; }
     .preview-field label { display:block; font-size:0.85rem; margin-bottom:0.25rem; font-weight:500; }
+    .grid-preview { width:100%; border-collapse:collapse; } .grid-preview th,.grid-preview td { border:1px solid var(--surface-border); padding:.35rem; }
   `],
 })
 export class FormPreviewComponent {

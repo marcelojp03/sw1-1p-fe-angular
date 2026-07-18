@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FieldPropertiesComponent } from './field-properties.component';
 import { OptionEditorComponent } from './option-editor.component';
+import { GridColumnEditorComponent } from './grid-column-editor.component';
 import type { FormFieldDefinition } from '../form-admin.model';
 
 describe('FieldPropertiesComponent', () => {
@@ -105,5 +106,23 @@ describe('FieldPropertiesComponent', () => {
     fixture.detectChanges();
     const editor = fixture.debugElement.query(By.directive(OptionEditorComponent));
     expect(editor.componentInstance.disabled()).toBeTrue();
+  });
+
+  it('shows GridColumnEditor only for GRID and propagates columns', () => {
+    spyOn(component.changed, 'emit');
+    fixture.componentRef.setInput('field', { ...textField, type: 'GRID' }); fixture.detectChanges();
+    const editor = fixture.debugElement.query(By.directive(GridColumnEditorComponent));
+    expect(editor).toBeTruthy();
+    const columns = [{ id: 'c1', key: 'x', label: 'X', type: 'TEXT' as const, required: false, options: [] }];
+    editor.componentInstance.columns.set(columns);
+    expect(component.changed.emit).toHaveBeenCalledWith({ columns });
+    fixture.componentRef.setInput('field', textField); fixture.detectChanges();
+    expect(fixture.debugElement.query(By.directive(GridColumnEditorComponent))).toBeNull();
+  });
+
+  it('emits GRID row limits', () => {
+    spyOn(component.changed, 'emit'); fixture.componentRef.setInput('field', { ...textField, type: 'GRID' }); fixture.detectChanges();
+    component.updateValidation({ minRows: 1, maxRows: 5 });
+    expect(component.changed.emit).toHaveBeenCalledWith({ validation: { minRows: 1, maxRows: 5 } });
   });
 });

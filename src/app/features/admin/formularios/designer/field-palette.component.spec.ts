@@ -67,6 +67,12 @@ describe('FieldPaletteComponent', () => {
     expect(component.add.emit).toHaveBeenCalledWith('CHECKLIST');
   });
 
+  it('emits GRID', () => {
+    spyOn(component.add, 'emit');
+    fixture.debugElement.queryAll(By.css('button'))[9].nativeElement.click();
+    expect(component.add.emit).toHaveBeenCalledWith('GRID');
+  });
+
   it('does not emit when disabled', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();

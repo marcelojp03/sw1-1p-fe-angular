@@ -66,6 +66,13 @@ describe('FormDesignerComponent', () => {
     expect(component.selectedFieldId()).toBe(fields[3].id);
   });
 
+  it('adds GRID with complete defaults', async () => {
+    await configure(); component.addField('GRID'); const grid = component.fields()[0];
+    expect(grid.type).toBe('GRID'); expect(grid.id).toBeTruthy(); expect(grid.key).toBe('campo1');
+    expect(grid.columns).toEqual([]); expect(grid.options).toEqual([]); expect(grid.validation).toEqual({});
+    expect(component.isDirty()).toBeTrue(); expect(component.selectedFieldId()).toBe(grid.id);
+  });
+
   it('key is unique after delete and re-add', async () => {
     await configure();
     component.addField('TEXT'); // campo1
@@ -80,7 +87,7 @@ describe('FormDesignerComponent', () => {
     component.selectField('f1');
     component.updateField({ label: 'X', options: [{ value: 'X', label: 'Alterada' }] });
     component.removeField('f1');
-    component.addField('RADIO');
+    component.addField('GRID');
     component.moveField(0, 1);
     component.guardar();
     expect(component.fields()).toEqual([existingField]);
@@ -134,7 +141,7 @@ describe('FormDesignerComponent', () => {
     component.selectField('f1');
     component.updateField({ label: 'X', options: [{ value: 'X', label: 'Alterada' }] });
     component.removeField('f1');
-    component.addField('RADIO');
+    component.addField('GRID');
     component.moveField(0, 1);
     component.guardar();
     expect(component.fields()).toEqual([existingField]);
