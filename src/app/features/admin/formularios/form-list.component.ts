@@ -70,7 +70,7 @@ export class FormListComponent implements OnInit {
   }
 
   toggleActive(t: FormTemplate): void {
-    this.service.updateTemplate(t.id, { name: t.name, active: !t.active }).subscribe({
+    this.service.updateTemplate(t.id, { name: t.name, description: t.description, active: !t.active }).subscribe({
       next: () => this.load(),
       error: (err: { error?: { detail?: string } }) => this.message.add({ severity: 'error', summary: 'Error', detail: err.error?.detail ?? 'Error al actualizar' }),
     });

@@ -39,6 +39,11 @@ export class FormDesignerComponent implements OnInit {
         this.service.getVersion(versionId!).subscribe({
           next: (v) => {
             this.version.set(v);
+            if (v.formTemplateId !== templateId) {
+              this.message.add({ severity: 'error', summary: 'Versión inválida', detail: 'La versión no pertenece a este formulario' });
+              this.router.navigate(['/admin/formularios', templateId]);
+              return;
+            }
             this.isDraft = v.status === 'DRAFT';
             this.loading = false;
           },
@@ -47,6 +52,12 @@ export class FormDesignerComponent implements OnInit {
       },
       error: () => this.router.navigate(['/admin/formularios']),
     });
+  }
+
+  statusSeverity(s: string): 'success' | 'warn' | 'secondary' {
+    if (s === 'PUBLISHED') return 'success';
+    if (s === 'DRAFT') return 'warn';
+    return 'secondary';
   }
 
   guardar(): void {

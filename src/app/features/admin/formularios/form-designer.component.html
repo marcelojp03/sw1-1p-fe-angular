@@ -5,7 +5,7 @@
     <h2 style="margin:0;" *ngIf="template() as t">{{ t.name }}</h2>
     <small style="color:var(--text-color-secondary);" *ngIf="version() as v">
       v{{ v.versionNumber }} &middot;
-      <p-tag [value]="v.status" [severity]="isDraft ? 'warn' : 'success'" style="vertical-align:middle;" />
+      <p-tag [value]="v.status" [severity]="statusSeverity(v.status)" style="vertical-align:middle;" />
     </small>
   </div>
   <div style="display:flex; gap:0.5rem;">
@@ -13,7 +13,7 @@
     @if (isDraft) {
       <p-button label="Guardar" icon="pi pi-save" severity="info" (onClick)="guardar()" />
       <p-button label="Validar" icon="pi pi-check-circle" severity="help" (onClick)="validar()" />
-      <p-button label="Publicar" icon="pi pi-send" severity="success" (onClick)="publicar()" />
+      <!-- Publicar oculto hasta P4.2.5: validación + confirmación -->
     }
   </div>
 </div>

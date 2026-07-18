@@ -31,8 +31,11 @@
         <td>{{ v.updatedAt | date:'short' }}</td>
         <td>{{ v.publishedAt ? (v.publishedAt | date:'short') : '—' }}</td>
         <td>
-          <p-button icon="pi pi-pencil" severity="info" variant="text" pTooltip="Abrir diseñador"
-            [disabled]="v.status === 'ARCHIVED'" (onClick)="abrirDisenador(v)" />
+          <p-button
+            [icon]="v.status === 'DRAFT' ? 'pi pi-pencil' : 'pi pi-eye'"
+            severity="info" variant="text"
+            [pTooltip]="v.status === 'DRAFT' ? 'Editar versión' : 'Ver versión'"
+            (onClick)="abrirDisenador(v)" />
         </td>
       </tr>
     </ng-template>
