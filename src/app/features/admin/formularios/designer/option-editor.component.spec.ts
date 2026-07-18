@@ -68,4 +68,32 @@ describe('OptionEditorComponent', () => {
     fixture.detectChanges();
     expect(fixture.debugElement.query(By.css('p-button[label="Agregar opción"]'))).toBeNull();
   });
+
+  it('does not mutate when disabled', () => {
+    const initial = [opt('A', 'Op A'), opt('B', 'Op B')];
+    fixture.componentRef.setInput('options', initial);
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    component.add();
+    component.remove(0);
+    component.updateOption(0, 'label', 'X');
+    component.moveDown(0);
+    component.moveUp(1);
+    expect(component.options()).toEqual(initial);
+  });
+
+  it('does not mutate for invalid indexes', () => {
+    const initial = [opt('A', 'Op A'), opt('B', 'Op B')];
+    fixture.componentRef.setInput('options', initial);
+    fixture.detectChanges();
+    component.remove(-1);
+    component.remove(2);
+    component.updateOption(-1, 'label', 'X');
+    component.updateOption(2, 'label', 'X');
+    component.moveUp(0);
+    component.moveUp(2);
+    component.moveDown(-1);
+    component.moveDown(1);
+    expect(component.options()).toEqual(initial);
+  });
 });

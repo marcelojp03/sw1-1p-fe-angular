@@ -41,10 +41,10 @@ import type { FormFieldDefinition } from '../form-admin.model';
               <p-select [options]="f.options" optionLabel="label" optionValue="value" [disabled]="true" placeholder="Seleccionar..." styleClass="w-full" />
             }
             @case ('RADIO') {
-              @for (opt of f.options; track opt.value) {
+              @for (opt of f.options; track opt.value; let i = $index) {
                 <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
-                  <p-radiobutton [value]="opt.value" [disabled]="true" />
-                  <label>{{ opt.label }}</label>
+                  <p-radiobutton [name]="f.id" [inputId]="f.id + '-radio-' + i" [value]="opt.value" [ngModel]="null" [disabled]="true" />
+                  <label [for]="f.id + '-radio-' + i">{{ opt.label }}</label>
                 </div>
               }
             }

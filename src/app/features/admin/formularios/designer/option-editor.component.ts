@@ -38,19 +38,22 @@ export class OptionEditorComponent {
   disabled = input(false);
 
   add(): void {
+    if (this.disabled()) return;
     this.options.update(o => [...o, { value: '', label: '' }]);
   }
 
   remove(i: number): void {
+    if (this.disabled() || i < 0 || i >= this.options().length) return;
     this.options.update(o => o.filter((_, idx) => idx !== i));
   }
 
   updateOption(i: number, field: 'value' | 'label', val: string): void {
+    if (this.disabled() || i < 0 || i >= this.options().length) return;
     this.options.update(o => o.map((opt, idx) => idx === i ? { ...opt, [field]: val } : opt));
   }
 
   moveUp(i: number): void {
-    if (i <= 0) return;
+    if (this.disabled() || i <= 0 || i >= this.options().length) return;
     this.options.update(o => {
       const arr = [...o];
       [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
@@ -59,8 +62,8 @@ export class OptionEditorComponent {
   }
 
   moveDown(i: number): void {
+    if (this.disabled() || i < 0 || i >= this.options().length - 1) return;
     this.options.update(o => {
-      if (i >= o.length - 1) return o;
       const arr = [...o];
       [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
       return arr;

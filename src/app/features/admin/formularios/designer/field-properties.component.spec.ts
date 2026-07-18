@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FieldPropertiesComponent } from './field-properties.component';
+import { OptionEditorComponent } from './option-editor.component';
 import type { FormFieldDefinition } from '../form-admin.model';
 
 describe('FieldPropertiesComponent', () => {
@@ -58,5 +59,51 @@ describe('FieldPropertiesComponent', () => {
     fixture.detectChanges();
     component.updateValidation({ min: 1, max: 100 });
     expect(component.changed.emit).toHaveBeenCalledWith({ validation: { min: 1, max: 100 } });
+  });
+
+  for (const type of ['SELECT', 'RADIO', 'CHECKLIST'] as const) {
+    it(`shows OptionEditor for ${type}`, () => {
+      fixture.componentRef.setInput('field', { ...textField, type });
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.directive(OptionEditorComponent))).toBeTruthy();
+    });
+  }
+
+  for (const type of ['CHECKBOX', 'TEXT', 'NUMBER'] as const) {
+    it(`does not show OptionEditor for ${type}`, () => {
+      fixture.componentRef.setInput('field', { ...textField, type });
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.directive(OptionEditorComponent))).toBeNull();
+    });
+  }
+
+  it('propagates options without mutating the input field', () => {
+    const options = [{ value: 'A', label: 'Op A' }];
+    const selectField = { ...textField, type: 'SELECT' as const, options };
+    const nextOptions = [...options, { value: 'B', label: 'Op B' }];
+    spyOn(component.changed, 'emit');
+    fixture.componentRef.setInput('field', selectField);
+    fixture.detectChanges();
+    const editor = fixture.debugElement.query(By.directive(OptionEditorComponent));
+    editor.componentInstance.options.set(nextOptions);
+    expect(component.changed.emit).toHaveBeenCalledWith({ options: nextOptions });
+    expect(selectField.options).toBe(options);
+    expect(selectField.options).toEqual([{ value: 'A', label: 'Op A' }]);
+  });
+
+  it('emits CHECKLIST limits', () => {
+    spyOn(component.changed, 'emit');
+    fixture.componentRef.setInput('field', { ...textField, type: 'CHECKLIST' });
+    fixture.detectChanges();
+    component.updateValidation({ minItems: 1, maxItems: 3 });
+    expect(component.changed.emit).toHaveBeenCalledWith({ validation: { minItems: 1, maxItems: 3 } });
+  });
+
+  it('passes disabled state to OptionEditor', () => {
+    fixture.componentRef.setInput('field', { ...textField, type: 'RADIO' });
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    const editor = fixture.debugElement.query(By.directive(OptionEditorComponent));
+    expect(editor.componentInstance.disabled()).toBeTrue();
   });
 });

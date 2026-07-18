@@ -42,7 +42,7 @@ import { OptionEditorComponent } from './option-editor.component';
           <label>Solo lectura</label>
         </div>
         @if (f.type === 'SELECT' || f.type === 'RADIO' || f.type === 'CHECKLIST') {
-          <app-option-editor [(options)]="f.options" [disabled]="disabled()" (optionsChange)="changed.emit({options: $event})" />
+          <app-option-editor [options]="f.options" [disabled]="disabled()" (optionsChange)="changed.emit({options: $event})" />
         }
         @if (f.type === 'TEXT' || f.type === 'TEXTAREA') {
           <div class="prop-group">

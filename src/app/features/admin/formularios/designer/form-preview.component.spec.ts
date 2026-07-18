@@ -1,5 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RadioButton } from 'primeng/radiobutton';
+import { Checkbox } from 'primeng/checkbox';
+import { Select } from 'primeng/select';
 import { FormPreviewComponent } from './form-preview.component';
 import type { FormFieldDefinition } from '../form-admin.model';
 
@@ -53,17 +56,36 @@ describe('FormPreviewComponent', () => {
 
   it('renders SELECT with p-select', async () => {
     await render([{ ...field('SELECT'), options: [{ value: 'A', label: 'Op A' }] }]);
-    expect(fixture.debugElement.query(By.css('p-select'))).toBeTruthy();
+    const select = fixture.debugElement.query(By.directive(Select));
+    expect(select.componentInstance.options.length).toBe(1);
+    expect(select.componentInstance.disabled()).toBeTrue();
+  });
+
+  it('renders RADIO options', async () => {
+    await render([{ ...field('RADIO'), options: [{ value: 'A', label: 'Op A' }, { value: 'B', label: 'Op B' }] }]);
+    const radios = fixture.debugElement.queryAll(By.directive(RadioButton));
+    expect(radios.length).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain('Op A');
+    expect(fixture.nativeElement.textContent).toContain('Op B');
+    expect(radios[0].componentInstance.name()).toBe('f1');
+    expect(radios[1].componentInstance.name()).toBe('f1');
+    expect(radios[0].componentInstance.inputId).not.toBe(radios[1].componentInstance.inputId);
+    expect(radios.every(radio => radio.componentInstance.disabled())).toBeTrue();
   });
 
   it('renders CHECKBOX binary', async () => {
     await render([field('CHECKBOX')]);
-    expect(fixture.debugElement.query(By.css('p-checkbox'))).toBeTruthy();
+    const checkbox = fixture.debugElement.query(By.directive(Checkbox));
+    expect(checkbox.componentInstance.binary).toBeTrue();
+    expect(checkbox.componentInstance.disabled()).toBeTrue();
   });
 
   it('renders CHECKLIST with multiple checkboxes', async () => {
     await render([{ ...field('CHECKLIST'), options: [{ value: 'A', label: 'A' }, { value: 'B', label: 'B' }] }]);
-    const cbs = fixture.debugElement.queryAll(By.css('p-checkbox'));
+    const cbs = fixture.debugElement.queryAll(By.directive(Checkbox));
     expect(cbs.length).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain('A');
+    expect(fixture.nativeElement.textContent).toContain('B');
+    expect(cbs.every(checkbox => checkbox.componentInstance.disabled())).toBeTrue();
   });
 });

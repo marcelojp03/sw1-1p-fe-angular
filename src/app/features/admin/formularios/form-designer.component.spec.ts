@@ -4,7 +4,7 @@ import { MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 import { FormDesignerComponent } from './form-designer.component';
 import { FormAdminService } from './form-admin.service';
-import type { FormTemplate, FormVersion } from './form-admin.model';
+import type { FormFieldDefinition, FormTemplate, FormVersion } from './form-admin.model';
 
 describe('FormDesignerComponent', () => {
   let fixture: ComponentFixture<FormDesignerComponent>;
@@ -12,15 +12,21 @@ describe('FormDesignerComponent', () => {
   let service: jasmine.SpyObj<FormAdminService>;
 
   const template: FormTemplate = { id: 't1', code: 'F1', name: 'Form', active: true, organizationId: 'org-1', createdBy: 'admin', createdAt: '2026-01-01', updatedAt: '2026-01-01' };
-  const version = (id: string, ftId: string, status: string): FormVersion => ({
+  const version = (id: string, ftId: string, status: string, fields: FormFieldDefinition[] = []): FormVersion => ({
     id, formTemplateId: ftId, versionNumber: 1, status: status as FormVersion['status'],
-    fields: [], createdBy: 'admin', createdAt: '2026-01-01', updatedAt: '2026-01-01',
+    fields, createdBy: 'admin', createdAt: '2026-01-01', updatedAt: '2026-01-01',
   });
 
-  async function configure(versionId = 'v1', formTemplateId = 't1', status = 'DRAFT', autoDetect = true) {
+  const existingField: FormFieldDefinition = {
+    id: 'f1', key: 'tipoSolicitud', type: 'SELECT', label: 'Tipo de solicitud',
+    required: true, readOnly: false, validation: {},
+    options: [{ value: 'A', label: 'Opción A' }, { value: 'B', label: 'Opción B' }], columns: [],
+  };
+
+  async function configure(versionId = 'v1', formTemplateId = 't1', status = 'DRAFT', autoDetect = true, fields: FormFieldDefinition[] = []) {
     service = jasmine.createSpyObj<FormAdminService>('FormAdminService', ['getTemplate', 'getVersion', 'updateVersion', 'validateVersion']);
     service.getTemplate.and.returnValue(of(template));
-    service.getVersion.and.returnValue(of(version(versionId, formTemplateId, status)));
+    service.getVersion.and.returnValue(of(version(versionId, formTemplateId, status, fields)));
     await TestBed.configureTestingModule({
       imports: [FormDesignerComponent],
       providers: [provideRouter([]), MessageService, { provide: FormAdminService, useValue: service },
@@ -43,6 +49,23 @@ describe('FormDesignerComponent', () => {
     expect(component.fields()[0].key).not.toBe(component.fields()[1].key);
   });
 
+  it('adds all selection field types with complete unique defaults', async () => {
+    await configure();
+    component.addField('SELECT');
+    component.addField('RADIO');
+    component.addField('CHECKBOX');
+    component.addField('CHECKLIST');
+    const fields = component.fields();
+    expect(fields.map(field => field.type)).toEqual(['SELECT', 'RADIO', 'CHECKBOX', 'CHECKLIST']);
+    expect(fields.every(field => Boolean(field.id))).toBeTrue();
+    expect(new Set(fields.map(field => field.id)).size).toBe(4);
+    expect(new Set(fields.map(field => field.key)).size).toBe(4);
+    expect(fields.every(field => field.options.length === 0 && field.columns.length === 0)).toBeTrue();
+    expect(fields.every(field => Object.keys(field.validation).length === 0)).toBeTrue();
+    expect(component.isDirty()).toBeTrue();
+    expect(component.selectedFieldId()).toBe(fields[3].id);
+  });
+
   it('key is unique after delete and re-add', async () => {
     await configure();
     component.addField('TEXT'); // campo1
@@ -53,13 +76,14 @@ describe('FormDesignerComponent', () => {
   });
 
   it('PUBLISHED rejects all mutations', async () => {
-    await configure('v1', 't1', 'PUBLISHED');
-    component.addField('TEXT');
-    component.updateField({ label: 'X' });
-    component.removeField('x');
+    await configure('v1', 't1', 'PUBLISHED', true, [existingField]);
+    component.selectField('f1');
+    component.updateField({ label: 'X', options: [{ value: 'X', label: 'Alterada' }] });
+    component.removeField('f1');
+    component.addField('RADIO');
     component.moveField(0, 1);
     component.guardar();
-    expect(component.fields()).toEqual([]);
+    expect(component.fields()).toEqual([existingField]);
     expect(component.isDirty()).toBeFalse();
     expect(service.updateVersion).not.toHaveBeenCalled();
   });
@@ -106,13 +130,14 @@ describe('FormDesignerComponent', () => {
   });
 
   it('ARCHIVED rejects all mutations', async () => {
-    await configure('v1', 't1', 'ARCHIVED');
-    component.addField('TEXT');
-    component.updateField({ label: 'X' });
-    component.removeField('x');
+    await configure('v1', 't1', 'ARCHIVED', true, [existingField]);
+    component.selectField('f1');
+    component.updateField({ label: 'X', options: [{ value: 'X', label: 'Alterada' }] });
+    component.removeField('f1');
+    component.addField('RADIO');
     component.moveField(0, 1);
     component.guardar();
-    expect(component.fields()).toEqual([]);
+    expect(component.fields()).toEqual([existingField]);
     expect(component.isDirty()).toBeFalse();
     expect(service.updateVersion).not.toHaveBeenCalled();
   });
