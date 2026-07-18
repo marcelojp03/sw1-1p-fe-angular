@@ -6,12 +6,12 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { FormAdminService } from './form-admin.service';
 import type { FormTemplate, FormVersion } from './form-admin.model';
-import { DatePipe } from '@angular/common';
+import { DatePipe, CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-form-designer',
   standalone: true,
-  imports: [ButtonModule, TagModule, ToastModule, RouterLink, DatePipe],
+  imports: [ButtonModule, TagModule, ToastModule, RouterLink, DatePipe, CommonModule],
   templateUrl: './form-designer.component.html',
   providers: [MessageService],
 })
