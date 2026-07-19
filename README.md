@@ -45,7 +45,7 @@ npm run start
 # Build de producción
 npm run build
 
-# Ejecutar tests (25 tests)
+# Ejecutar tests (136 tests)
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
