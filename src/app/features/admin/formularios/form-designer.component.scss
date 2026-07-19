@@ -17,3 +17,18 @@
   padding: 0.5rem;
   background: var(--surface-card);
 }
+.operation-indicator {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--text-color-secondary);
+  margin-bottom: 0.75rem;
+}
+.publication-error {
+  color: var(--red-700);
+  background: var(--red-50);
+  border: 1px solid var(--red-300);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}

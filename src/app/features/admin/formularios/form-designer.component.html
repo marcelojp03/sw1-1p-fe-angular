@@ -12,11 +12,25 @@
   <div style="display:flex; gap:0.5rem;">
     <p-button label="Volver" icon="pi pi-arrow-left" severity="secondary" (onClick)="volver()" />
     @if (isDraft) {
-      <p-button label="Guardar" icon="pi pi-save" severity="info" (onClick)="guardar()" [disabled]="!isDirty()" />
-      <p-button label="Validar" icon="pi pi-check-circle" severity="help" (onClick)="validar()" />
+      <p-button label="Guardar" icon="pi pi-save" severity="info" (onClick)="guardar()"
+        [disabled]="!isDirty() || isBusy() || publishConfirmVisible()" [loading]="saving()" />
+      <p-button label="Validar" icon="pi pi-check-circle" severity="help" (onClick)="validar()"
+        [disabled]="isBusy() || publishConfirmVisible()" [loading]="validating()" />
+      @if (!loading && !isBusy() && !publishConfirmVisible()) {
+        <p-button label="Publicar" icon="pi pi-send" severity="success" (onClick)="preparePublish()" />
+      }
     }
   </div>
 </div>
+
+@if (isBusy()) {
+  <div class="operation-indicator" role="status">
+    <i class="pi pi-spin pi-spinner"></i>
+    @if (saving()) { Guardando versión... }
+    @else if (validating()) { Validando versión... }
+    @else { Publicando versión... }
+  </div>
+}
 
 @if (validationErrors().length) {
   <div style="background:var(--red-50); border:1px solid var(--red-300); padding:0.75rem; border-radius:6px; margin-bottom:1rem;">
@@ -27,15 +41,19 @@
   </div>
 }
 
+@if (publicationError()) {
+  <div class="publication-error" role="alert">{{ publicationError() }}</div>
+}
+
 <div class="designer-layout" *ngIf="version()">
   <div class="panel panel-palette">
-    <app-field-palette [disabled]="!isDraft" (add)="addField($event)" />
+    <app-field-palette [disabled]="editorDisabled()" (add)="addField($event)" />
   </div>
   <div class="panel panel-canvas">
     <app-form-canvas
       [fields]="fields()"
       [selectedId]="selectedFieldId()"
-      [disabled]="!isDraft"
+      [disabled]="editorDisabled()"
       (select)="selectField($event)"
       (moveUp)="moveField($event, -1)"
       (moveDown)="moveField($event, 1)"
@@ -44,7 +62,7 @@
   <div class="panel panel-props">
     <app-field-properties
       [field]="selectedField()"
-      [disabled]="!isDraft"
+      [disabled]="editorDisabled()"
       (changed)="updateField($event)" />
   </div>
 </div>
@@ -52,6 +70,23 @@
 <div class="preview-section" style="margin-top:1rem;" *ngIf="version()">
   <app-form-preview [fields]="fields()" />
 </div>
+
+<p-dialog
+  header="Publicar versión"
+  [visible]="publishConfirmVisible()"
+  [modal]="true"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [dismissableMask]="false"
+  [style]="{ width: '32rem' }">
+  <p>Al publicar esta versión dejará de ser editable. Para realizar cambios deberá crear una nueva versión.</p>
+  <ng-template #footer>
+    <p-button label="Cancelar" severity="secondary" variant="text"
+      (onClick)="cancelPublish()" [disabled]="publishing()" />
+    <p-button label="Publicar versión" severity="success" icon="pi pi-send"
+      (onClick)="confirmPublish()" [disabled]="publishing()" [loading]="publishing()" />
+  </ng-template>
+</p-dialog>
 
 @if (loading) {
   <div style="display:flex; justify-content:center; padding:3rem;">
