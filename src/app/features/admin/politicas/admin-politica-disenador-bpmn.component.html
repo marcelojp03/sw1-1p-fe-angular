@@ -69,14 +69,14 @@
         <h4>{{ selectedElementType() }}</h4>
         <p><strong>ID:</strong> {{ selectedElementId() }}</p>
 
-        @if (isConfigurable()) {
+        @if (isTaskSelected()) {
           <hr />
           <div class="properties__form">
             <label>Nombre</label>
-            <input type="text" [value]="nodeLabel()" (input)="updateLabel($event)" />
+            <input type="text" [value]="nodeLabel()" (input)="updateLabel($event)" [disabled]="isReadonly()" />
 
             <label>Tipo de tarea</label>
-            <select [value]="nodeTaskKind()" (change)="updateTaskKind($event)">
+            <select [value]="nodeTaskKind()" (change)="updateTaskKind($event)" [disabled]="isReadonly()">
               <option value="">Seleccionar...</option>
               @for (kind of allowedTaskKinds(); track kind) {
                 <option [value]="kind">{{ kind === 'CLIENT_TASK' ? 'Tarea de Cliente' : kind === 'OFFICER_TASK' ? 'Tarea de Oficial' : kind === 'AUTOMATIC_TASK' ? 'Tarea Automática' : 'Notificación' }}</option>
@@ -86,14 +86,25 @@
             @if (nodeTaskKind() === 'OFFICER_TASK') {
               <label>Departamento</label>
               <input type="text" [value]="nodeDepartmentId()" placeholder="ID del departamento"
-                (input)="updateDepartmentId($event)" />
+                (input)="updateDepartmentId($event)" [disabled]="isReadonly()" />
+            }
+
+            @if (selectedElementType() === 'bpmn:UserTask') {
+              @if (canSelectForm()) {
+                <app-form-version-selector
+                  [formVersionId]="nodeFormVersionId()"
+                  [readOnly]="isReadonly()"
+                  (changed)="updateFormVersionId($event)" />
+              } @else {
+                <p class="properties__hint">Configure primero el tipo de tarea para asociar un formulario.</p>
+              }
             }
 
             <label>SLA (horas)</label>
-            <input type="number" [value]="nodeSlaHours()" (input)="updateSlaHours($event)" />
+            <input type="number" [value]="nodeSlaHours()" (input)="updateSlaHours($event)" [disabled]="isReadonly()" />
 
             <label>Descripción</label>
-            <textarea [value]="nodeDescription()" (input)="updateDescription($event)"></textarea>
+            <textarea [value]="nodeDescription()" (input)="updateDescription($event)" [disabled]="isReadonly()"></textarea>
 
             <div class="properties__meta">
               <p class="properties__meta-title">Configuración técnica</p>
@@ -101,13 +112,15 @@
               <p>Departamento: <strong>{{ nodeTaskKind() === 'OFFICER_TASK' && nodeDepartmentId() ? nodeDepartmentId() : nodeTaskKind() === 'CLIENT_TASK' ? 'No aplica' : '—' }}</strong></p>
             </div>
 
-            <button type="button" class="btn btn-primary btn-sm"
-              [disabled]="savingConfig()"
-              (click)="saveNodeConfig()">
-              {{ savingConfig() ? 'Guardando...' : 'Guardar configuración' }}
-            </button>
-            @if (configSaved()) {
-              <span class="properties__saved">✓ Guardado</span>
+            @if (!isReadonly()) {
+              <button type="button" class="btn btn-primary btn-sm"
+                [disabled]="savingConfig()"
+                (click)="saveNodeConfig()">
+                {{ savingConfig() ? 'Guardando...' : 'Guardar configuración' }}
+              </button>
+              @if (configSaved()) {
+                <span class="properties__saved">✓ Guardado</span>
+              }
             }
           </div>
         }

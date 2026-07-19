@@ -15,6 +15,7 @@ import BpmnModeler from 'bpmn-js/lib/Modeler';
 import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
 import { firstValueFrom } from 'rxjs';
 import { PolicyVersionService, NodeConfiguration } from '../../../core/services/policy-version.service';
+import { FormVersionSelectorComponent } from './form-version-selector.component';
 
 interface Violation {
   code: string;
@@ -30,6 +31,7 @@ interface ValidationResult {
 @Component({
   selector: 'app-admin-politica-disenador-bpmn',
   standalone: true,
+  imports: [FormVersionSelectorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-politica-disenador-bpmn.component.html',
   styleUrl: './admin-politica-disenador-bpmn.component.scss',
@@ -64,12 +66,15 @@ export class AdminPoliticaDisenadorBpmnComponent implements AfterViewInit, OnDes
   readonly nodeDepartmentId = signal('');
   readonly nodeSlaHours = signal<number | null>(null);
   readonly nodeDescription = signal('');
+  readonly nodeFormVersionId = signal<string | null>(null);
 
   private nodeConfigs: Map<string, NodeConfiguration> = new Map();
 
   readonly isReadonly = computed(() => this.versionStatus() !== 'DRAFT');
-  readonly isConfigurable = computed(() =>
-    !this.isReadonly() && this.isTaskElement(this.selectedElementType()));
+  readonly isTaskSelected = computed(() => this.isTaskElement(this.selectedElementType()));
+  readonly canSelectForm = computed(() =>
+    this.selectedElementType() === 'bpmn:UserTask' &&
+    (this.nodeTaskKind() === 'CLIENT_TASK' || this.nodeTaskKind() === 'OFFICER_TASK'));
 
   readonly isValidForPublish = computed(() =>
     !this.dirty() && !this.saving() &&
@@ -116,10 +121,8 @@ export class AdminPoliticaDisenadorBpmnComponent implements AfterViewInit, OnDes
       await this.modeler.importXML(this.resolveXml(version.bpmnXml));
       this.modeler.get('canvas').zoom('fit-viewport');
 
-      if (isDraft) {
-        this.registerEvents();
-        await this.loadNodeConfigs();
-      }
+      this.registerEvents(isDraft);
+      await this.loadNodeConfigs();
 
       this.dirty.set(false);
     } catch (error: unknown) {
@@ -136,19 +139,26 @@ export class AdminPoliticaDisenadorBpmnComponent implements AfterViewInit, OnDes
       for (const c of configs) {
         this.nodeConfigs.set(c.bpmnElementId, c);
       }
+      const selectedId = this.selectedElementId();
+      if (selectedId && this.modeler) {
+        const selected = this.modeler.get('elementRegistry').get(selectedId);
+        if (selected) this.loadElementConfig(selected);
+      }
     } catch {
       // Si no hay configuraciones todavía, está bien
     }
   }
 
-  private registerEvents(): void {
+  private registerEvents(editable: boolean): void {
     if (!this.modeler) return;
 
-    this.modeler.on('commandStack.changed', () => {
-      this.dirty.set(true);
-      this.validationResult.set(null);
-      this.violations.set([]);
-    });
+    if (editable) {
+      this.modeler.on('commandStack.changed', () => {
+        this.dirty.set(true);
+        this.validationResult.set(null);
+        this.violations.set([]);
+      });
+    }
 
     this.modeler.on('selection.changed', (event: any) => {
       const element = event?.newSelection?.[0] || null;
@@ -159,13 +169,14 @@ export class AdminPoliticaDisenadorBpmnComponent implements AfterViewInit, OnDes
   }
 
   private loadElementConfig(element: any): void {
-    if (!element) return;
-    const config = this.nodeConfigs.get(element.id);
+    const config = element ? this.nodeConfigs.get(element.id) : undefined;
     this.nodeLabel.set(config?.label || element?.businessObject?.name || '');
     this.nodeTaskKind.set(config?.taskKind || '');
     this.nodeDepartmentId.set(config?.departmentId || '');
     this.nodeSlaHours.set(config?.slaHours ?? null);
     this.nodeDescription.set(config?.description || '');
+    this.nodeFormVersionId.set(config?.formVersionId ?? null);
+    this.errorMessage.set(null);
   }
 
   async save(): Promise<void> {
@@ -241,17 +252,38 @@ export class AdminPoliticaDisenadorBpmnComponent implements AfterViewInit, OnDes
   }
 
   // Node configuration
-  updateLabel(event: Event): void { this.nodeLabel.set((event.target as HTMLInputElement).value); }
-  updateTaskKind(event: Event): void { this.nodeTaskKind.set((event.target as HTMLSelectElement).value); }
-  updateDepartmentId(event: Event): void { this.nodeDepartmentId.set((event.target as HTMLInputElement).value); }
-  updateSlaHours(event: Event): void { this.nodeSlaHours.set(Number((event.target as HTMLInputElement).value) || null); }
-  updateDescription(event: Event): void { this.nodeDescription.set((event.target as HTMLTextAreaElement).value); }
+  updateLabel(event: Event): void {
+    if (!this.isReadonly()) this.nodeLabel.set((event.target as HTMLInputElement).value);
+  }
+
+  updateTaskKind(event: Event): void {
+    if (!this.isReadonly()) this.nodeTaskKind.set((event.target as HTMLSelectElement).value);
+  }
+
+  updateDepartmentId(event: Event): void {
+    if (!this.isReadonly()) this.nodeDepartmentId.set((event.target as HTMLInputElement).value);
+  }
+
+  updateSlaHours(event: Event): void {
+    if (!this.isReadonly()) this.nodeSlaHours.set(Number((event.target as HTMLInputElement).value) || null);
+  }
+
+  updateDescription(event: Event): void {
+    if (!this.isReadonly()) this.nodeDescription.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  updateFormVersionId(formVersionId: string | null): void {
+    if (this.isReadonly() || !this.canSelectForm()) return;
+    this.nodeFormVersionId.set(formVersionId);
+    this.validationResult.set(null);
+    this.violations.set([]);
+  }
 
   async saveNodeConfig(): Promise<void> {
     const elementId = this.selectedElementId();
     const taskKind = this.nodeTaskKind();
 
-    if (!elementId) return;
+    if (!elementId || this.isReadonly() || this.savingConfig()) return;
     if (!taskKind) {
       this.errorMessage.set('Seleccioná el tipo de tarea.');
       return;
@@ -268,17 +300,16 @@ export class AdminPoliticaDisenadorBpmnComponent implements AfterViewInit, OnDes
         taskKind: taskKind,
         assignmentMode: this.resolveAssignmentMode(taskKind),
         departmentId: taskKind === 'OFFICER_TASK' ? (this.nodeDepartmentId() || undefined) : undefined,
+        formVersionId: this.nodeFormVersionId(),
         slaHours: this.nodeSlaHours() ?? undefined,
         label: this.nodeLabel() || undefined,
         description: this.nodeDescription() || undefined,
       };
-      console.log('[BPMN] Enviando config:', config);
-
       const saved = await firstValueFrom(
         this.versionService.saveNode(this.policyId(), this.versionId(), elementId, config));
-      console.log('[BPMN] Config guardada:', saved);
 
       this.nodeConfigs.set(elementId, saved);
+      this.nodeFormVersionId.set(saved.formVersionId ?? null);
       this.validationResult.set(null);
       this.violations.set([]);
       this.errorMessage.set(null);

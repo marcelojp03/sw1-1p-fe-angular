@@ -22,7 +22,7 @@ export interface NodeConfiguration {
   taskKind?: string;
   assignmentMode?: string;
   departmentId?: string;
-  formTemplateVersionId?: string;
+  formVersionId: string | null;
   slaHours?: number;
   label?: string;
   description?: string;
